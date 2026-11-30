@@ -13,6 +13,19 @@ export const navItems = (lang: Lang) => {
 	].map((item) => ({ ...item, href: `${homePath(lang)}#${item.id}` }));
 };
 
+/** Project types offered in the contact form; `id` lets Services preselect one ("Cotizar") */
+export type ProjectTypeId = 'web' | 'mobile' | 'backend' | 'other';
+
+export const projectTypes = (lang: Lang): { id: ProjectTypeId; label: string }[] => {
+	const t = translator(lang);
+	return [
+		{ id: 'web', label: t({ es: 'Sitio o app web', en: 'Website or web app' }) },
+		{ id: 'mobile', label: t({ es: 'App móvil', en: 'Mobile app' }) },
+		{ id: 'backend', label: t({ es: 'Backend / API', en: 'Backend / API' }) },
+		{ id: 'other', label: t({ es: 'Otro', en: 'Other' }) },
+	];
+};
+
 // TODO: real contact data
 export const available = true;
 

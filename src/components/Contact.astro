@@ -9,7 +9,7 @@
  */
 import { siGithub } from 'simple-icons';
 import { getLang, translator } from '../i18n';
-import { available, email, privacyPath, socials } from '../site';
+import { available, email, privacyPath, projectTypes, socials } from '../site';
 
 const lang = getLang(Astro);
 const t = translator(lang);
@@ -21,12 +21,6 @@ const links: { label: string; value: string; href: string; icon?: string }[] = [
 
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 
-const projectTypes = [
-	t({ es: 'Sitio o app web', en: 'Website or web app' }),
-	t({ es: 'App móvil', en: 'Mobile app' }),
-	t({ es: 'Backend / API', en: 'Backend / API' }),
-	t({ es: 'Otro', en: 'Other' }),
-];
 
 // TODO: adjust ranges
 const budgets = t({
@@ -110,9 +104,9 @@ const labelCls = 'text-small font-medium';
 
 				<label class="flex flex-col gap-2">
 					<span class={labelCls}>{t({ es: 'Tipo de proyecto', en: 'Project type' })}</span>
-					<select class={field} name="project_type" required>
+					<select id="project-type" class={field} name="project_type" required>
 						<option value="" disabled selected>{t({ es: 'Elige una opción', en: 'Choose one' })}</option>
-						{projectTypes.map((type) => <option>{type}</option>)}
+						{projectTypes(lang).map(({ id, label }) => <option data-type={id}>{label}</option>)}
 					</select>
 				</label>
 
