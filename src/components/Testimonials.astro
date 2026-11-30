@@ -3,8 +3,9 @@
  * Testimonials: 2–3 quotes with name and role, cross-fading on a fixed beat.
  *
  * - All quotes share one grid cell, so the height is the tallest one (no layout shift).
- * - Autoplay every BEAT ms; pauses on hover/focus and with the pause button (WCAG 2.2.2).
- *   The active dot fills up to show the beat.
+ * - Autoplay every BEAT ms; pauses on hover/focus and with the pause button (WCAG 2.2.2),
+ *   resuming where it left off. Prev/next buttons, bars, arrow keys and swipe navigate.
+ *   The active bar fills up to show the beat.
  * - Without JS: all quotes are listed. Reduced motion: no autoplay, instant switch.
  */
 import { getLang, translator } from '../i18n';
@@ -60,19 +61,19 @@ const BEAT = 7000;
 			</h2>
 		</header>
 
-		<div class="testimonials flex flex-col gap-8" style={`--beat: ${BEAT}ms`} data-beat={BEAT}>
-			<div class="slides grid gap-12">
+		<div class="testimonials flex max-w-3xl flex-col gap-10" style={`--beat: ${BEAT}ms`} data-beat={BEAT}>
+			<div class="slides grid gap-16">
 				{
 					quotes.map(({ text, name, role }, i) => (
-						<figure class="slide flex max-w-3xl flex-col gap-8" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${quotes.length}`}>
-							<blockquote class="relative text-h3 font-normal text-balance sm:text-h2 sm:font-normal">
-								<span class="absolute -top-4 -left-1 font-mono text-display leading-none text-amber select-none" aria-hidden="true">
-									“
-								</span>
-								<p class="relative">{text}</p>
+						<figure class="slide flex flex-col gap-8" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${quotes.length}`}>
+							<blockquote class="flex flex-col gap-5">
+								<svg class="h-8 w-10 text-amber" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true">
+									<path d="M0 32V19.2Q0 9.6 4.6 4.8T17.6 0v6.4q-5 .6-7.3 3.3T8 16h8v16Zm22.4 0V19.2q0-9.6 4.6-14.4T40 0v6.4q-5 .6-7.3 3.3T30.4 16h8v16Z" />
+								</svg>
+								<p class="text-h3 font-normal text-balance sm:text-h2 sm:font-normal">{text}</p>
 							</blockquote>
 							<figcaption class="flex items-center gap-4">
-								<span class="grid size-12 place-items-center rounded-full bg-graphite font-mono font-bold text-on-graphite" aria-hidden="true">
+								<span class="grid size-12 shrink-0 place-items-center rounded-full bg-graphite font-mono font-bold text-on-graphite" aria-hidden="true">
 									{initials(name)}
 								</span>
 								<span class="flex flex-col">
@@ -85,38 +86,69 @@ const BEAT = 7000;
 				}
 			</div>
 
-			<div class="controls hidden items-center gap-4">
-				<div class="flex gap-2">
-					{
-						quotes.map((_, i) => (
-							<button
-								type="button"
-								class="dot relative h-1.5 w-10 overflow-hidden rounded-full bg-line"
-								data-go={i}
-								aria-label={t({ es: `Testimonio ${i + 1}`, en: `Testimonial ${i + 1}` })}
-							>
-								<span class="fill absolute inset-0 origin-left bg-amber" />
-							</button>
-						))
-					}
+			<div class="controls hidden flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+				<div class="flex items-center gap-4">
+					<span class="counter font-mono text-small tabular-nums text-ink-muted" aria-hidden="true">
+						01 / {String(quotes.length).padStart(2, '0')}
+					</span>
+					<div class="flex">
+						{
+							quotes.map((_, i) => (
+								<button
+									type="button"
+									class="dot group grid h-8 w-12 items-center px-1"
+									data-go={i}
+									aria-label={t({ es: `Testimonio ${i + 1}`, en: `Testimonial ${i + 1}` })}
+								>
+									<span class="track relative h-1 overflow-hidden rounded-full bg-line transition-colors group-hover:bg-ink-muted">
+										<span class="fill absolute inset-0 rounded-full bg-amber" />
+									</span>
+								</button>
+							))
+						}
+					</div>
 				</div>
-				<button
-					type="button"
-					class="toggle rounded-sm font-mono text-label uppercase tracking-[0.15em] text-ink-muted hover:text-ink"
-					data-label-pause={t({ es: 'Pausar', en: 'Pause' })}
-					data-label-play={t({ es: 'Reproducir', en: 'Play' })}
-				>
-					{t({ es: 'Pausar', en: 'Pause' })}
-				</button>
+
+				<div class="flex items-center gap-2">
+					<button type="button" class="ctrl prev" aria-label={t({ es: 'Testimonio anterior', en: 'Previous testimonial' })}>
+						<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m15 18-6-6 6-6" />
+						</svg>
+					</button>
+					<button
+						type="button"
+						class="ctrl toggle"
+						data-label-pause={t({ es: 'Pausar testimonios', en: 'Pause testimonials' })}
+						data-label-play={t({ es: 'Reproducir testimonios', en: 'Play testimonials' })}
+						aria-label={t({ es: 'Pausar testimonios', en: 'Pause testimonials' })}
+					>
+						<svg class="icon-pause size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<rect x="6" y="5" width="4" height="14" rx="1" />
+							<rect x="14" y="5" width="4" height="14" rx="1" />
+						</svg>
+						<svg class="icon-play size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+						</svg>
+					</button>
+					<button type="button" class="ctrl next" aria-label={t({ es: 'Siguiente testimonio', en: 'Next testimonial' })}>
+						<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m9 18 6-6-6-6" />
+						</svg>
+					</button>
+				</div>
 			</div>
 		</div>
 	</div>
 </section>
 
 <style>
-	/* Live: stack every quote in the same cell and cross-fade */
+	/* Live: stack every quote in the same cell (height = tallest, no layout shift) and cross-fade */
 	.testimonials[data-live] .slide {
 		grid-area: 1 / 1;
+	}
+
+	.testimonials[data-live] .slides {
+		touch-action: pan-y;
 	}
 
 	.testimonials[data-live] .slide:not([data-active]) {
@@ -128,23 +160,57 @@ const BEAT = 7000;
 		display: flex;
 	}
 
+	.ctrl {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		color: var(--ink-muted);
+		transition:
+			color 200ms ease,
+			border-color 200ms ease;
+	}
+
+	.ctrl:hover {
+		border-color: var(--amber);
+		color: var(--ink);
+	}
+
+	/* Play / pause icon follows the user's choice */
+	.icon-play,
+	.testimonials[data-playing] .icon-pause {
+		display: block;
+	}
+
+	.icon-pause,
+	.testimonials[data-playing] .icon-play {
+		display: none;
+	}
+
+	/* Progress: the fill is clipped instead of scaled, so it grows as a clean pill */
 	.fill {
-		transform: scaleX(0);
+		clip-path: inset(0 100% 0 0 round 999px);
+	}
+
+	.dot[aria-current='true'] .track {
+		background: var(--ink-muted);
 	}
 
 	.dot[aria-current='true'] .fill {
-		transform: scaleX(1);
+		clip-path: inset(0 0 0 0 round 999px);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.slide {
 			transition:
-				opacity 900ms ease,
-				visibility 900ms;
+				opacity 700ms ease,
+				visibility 700ms;
 		}
 
-		/* Beat progress on the active dot while playing */
-		.testimonials[data-playing] .dot[aria-current='true'] .fill {
+		/* While autoplay is on, the active bar fills up over one beat (frozen when paused) */
+		.testimonials[data-autoplay] .dot[aria-current='true'] .fill {
 			animation: beat var(--beat) linear both;
 		}
 
@@ -155,7 +221,10 @@ const BEAT = 7000;
 
 	@keyframes beat {
 		from {
-			transform: scaleX(0);
+			clip-path: inset(0 100% 0 0 round 999px);
+		}
+		to {
+			clip-path: inset(0 0 0 0 round 999px);
 		}
 	}
 </style>
@@ -167,85 +236,114 @@ const BEAT = 7000;
 		const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
 		const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
 		const toggle = root.querySelector<HTMLButtonElement>('.toggle')!;
+		const counter = root.querySelector<HTMLElement>('.counter')!;
+		const live = root.querySelector<HTMLElement>('.slides')!;
 		const BEAT = Number(root.dataset.beat);
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const pad = (n: number) => String(n).padStart(2, '0');
 
 		let current = 0;
-		let playing = !reduced;
-		let hold = false; // hover / focus inside
+		let playing = !reduced; // user's choice (pause button)
+		let hold = false; // pointer over / focus inside
 		let timer: number | undefined;
 		let started = 0;
 		let remaining = BEAT;
 
 		root.dataset.live = '';
+		root.setAttribute('role', 'region');
 		root.setAttribute('aria-roledescription', 'carousel');
+		root.setAttribute('aria-label', document.getElementById('testimonials-title')?.textContent ?? '');
+		if (!reduced) root.dataset.autoplay = '';
 
-		const show = (i: number) => {
-			current = (i + slides.length) % slides.length;
+		const running = () => playing && !hold;
+
+		const start = (ms: number) => {
+			clearTimeout(timer);
+			started = performance.now();
+			remaining = ms;
+			timer = window.setTimeout(() => go(current + 1), ms);
+		};
+
+		const stop = () => {
+			clearTimeout(timer);
+			remaining = Math.max(remaining - (performance.now() - started), 0);
+		};
+
+		const render = () => {
 			slides.forEach((s, n) => s.toggleAttribute('data-active', n === current));
 			dots.forEach((d, n) => d.setAttribute('aria-current', String(n === current)));
-			// restart the dot's beat animation
+			counter.textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
+			root.toggleAttribute('data-playing', playing);
+			root.toggleAttribute('data-paused', !running());
+			toggle.setAttribute('aria-label', playing ? toggle.dataset.labelPause! : toggle.dataset.labelPlay!);
+			// Announce changes only when the visitor is driving it
+			live.setAttribute('aria-live', running() ? 'off' : 'polite');
+		};
+
+		/** Restart the active bar's fill animation (also when re-selecting the same quote) */
+		const restartFill = () => {
 			const fill = dots[current].querySelector<HTMLElement>('.fill')!;
 			fill.style.animation = 'none';
 			void fill.offsetWidth;
 			fill.style.animation = '';
 		};
 
-		const schedule = (ms: number) => {
-			clearTimeout(timer);
-			started = Date.now();
-			remaining = ms;
-			timer = window.setTimeout(() => {
-				show(current + 1);
-				schedule(BEAT);
-			}, ms);
-		};
-
-		const sync = () => {
-			const running = playing && !hold;
-			root.toggleAttribute('data-playing', playing);
-			root.toggleAttribute('data-paused', !running);
-			toggle.textContent = playing ? toggle.dataset.labelPause! : toggle.dataset.labelPlay!;
-			// Announce changes only when the user is driving it
-			root.querySelector('.slides')!.setAttribute('aria-live', running ? 'off' : 'polite');
-		};
-
-		const pause = () => {
-			clearTimeout(timer);
-			remaining = Math.max(remaining - (Date.now() - started), 0);
-		};
-
-		const go = (i: number) => {
-			show(i);
-			if (playing && !hold) schedule(BEAT);
-			else remaining = BEAT;
-		};
-
-		dots.forEach((dot) => dot.addEventListener('click', () => go(Number(dot.dataset.go))));
-
-		toggle.addEventListener('click', () => {
-			playing = !playing;
-			if (playing && !hold) schedule(remaining);
-			else pause();
-			sync();
-		});
+		function go(i: number) {
+			current = (i + slides.length) % slides.length;
+			render();
+			restartFill();
+			remaining = BEAT;
+			if (running()) start(BEAT);
+		}
 
 		const setHold = (value: boolean) => {
 			if (hold === value) return;
+			const wasRunning = running();
 			hold = value;
-			if (!playing) return sync();
-			if (hold) pause();
-			else schedule(remaining);
-			sync();
+			if (wasRunning && !running()) stop();
+			else if (!wasRunning && running()) start(remaining);
+			render();
 		};
 
-		root.addEventListener('mouseenter', () => setHold(true));
-		root.addEventListener('mouseleave', () => setHold(root.contains(document.activeElement)));
+		// --- Controls ---
+		dots.forEach((dot) => dot.addEventListener('click', () => go(Number(dot.dataset.go))));
+		root.querySelector('.prev')!.addEventListener('click', () => go(current - 1));
+		root.querySelector('.next')!.addEventListener('click', () => go(current + 1));
+
+		toggle.addEventListener('click', () => {
+			playing = !playing;
+			if (playing && !reduced) root.dataset.autoplay = '';
+			if (running()) start(remaining);
+			else stop();
+			render();
+		});
+
+		root.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowLeft') go(current - 1);
+			else if (e.key === 'ArrowRight') go(current + 1);
+			else return;
+			e.preventDefault();
+		});
+
+		// Swipe on touch screens
+		let startX: number | null = null;
+		live.addEventListener('pointerdown', (e) => {
+			if (e.pointerType !== 'mouse') startX = e.clientX;
+		});
+		live.addEventListener('pointerup', (e) => {
+			if (startX === null) return;
+			const dx = e.clientX - startX;
+			startX = null;
+			if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+		});
+
+		// Pause while the pointer is over it or focus is inside (resume where it left off)
+		root.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && setHold(true));
+		root.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && setHold(root.contains(document.activeElement)));
 		root.addEventListener('focusin', () => setHold(true));
 		root.addEventListener('focusout', (e) => setHold(root.contains(e.relatedTarget as Node) || root.matches(':hover')));
 
-		show(0);
-		sync();
-		if (playing) schedule(BEAT);
+		render();
+		if (running()) start(BEAT);
 	}
 </script>
