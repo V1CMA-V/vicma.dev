@@ -194,3 +194,13 @@
 		outline-offset: 2px;
 	}
 }
+
+/*
+ * Theme switch (View Transitions, driven by the header toggle): turn off the default
+ * cross-fade so the new theme is only revealed by the circular clip-path animation.
+ */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}

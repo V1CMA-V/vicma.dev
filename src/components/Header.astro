@@ -159,9 +159,31 @@ const langs = Object.keys(languages) as Lang[];
 	syncTheme();
 	themeButton.addEventListener('click', () => {
 		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-		root.dataset.theme = next;
-		localStorage.setItem('theme', next);
-		syncTheme();
+		const apply = () => {
+			root.dataset.theme = next;
+			localStorage.setItem('theme', next);
+			syncTheme();
+		};
+
+		// Instant without View Transitions support or with reduced motion
+		if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+
+		// The new theme is revealed in a circle growing from the toggle.
+		// The browser animates two snapshots on the GPU, so nothing on the page repaints per frame.
+		const { left, top, width, height } = themeButton.getBoundingClientRect();
+		const x = left + width / 2;
+		const y = top + height / 2;
+		const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+		root.classList.add('theme-switching');
+		const transition = document.startViewTransition(apply);
+		transition.ready.then(() => {
+			root.animate(
+				{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+				{ duration: 450, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+			);
+		});
+		transition.finished.finally(() => root.classList.remove('theme-switching'));
 	});
 
 	// --- Mobile menu ---
