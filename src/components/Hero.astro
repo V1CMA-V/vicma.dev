@@ -1,0 +1,220 @@
+---
+/**
+ * Landing hero: who, what and for whom in one sentence.
+ *
+ * Signature animation: the headline types itself out with the brand's amber cursor,
+ * then the key word gets highlighted. Pure CSS — per-character delays are computed here,
+ * so there is no JS, no layout shift, and the full text is in the HTML.
+ * With prefers-reduced-motion everything renders static.
+ */
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+type Segment = { text: string; mark?: boolean };
+
+const headline: Segment[] = t({
+	es: [
+		{ text: 'Construyo webs y apps móviles ' },
+		{ text: 'rápidas', mark: true },
+		{ text: ' para negocios que quieren crecer.' },
+	],
+	en: [
+		{ text: 'I build ' },
+		{ text: 'fast', mark: true },
+		{ text: ' websites and mobile apps for businesses that want to grow.' },
+	],
+});
+
+// Typing rhythm (ms): small deterministic jitter so it feels typed, pauses after words/punctuation
+const START = 500;
+const BASE_STEP = 34;
+
+type Char = { c: string; at: number; hold: number };
+type Word = { chars: Char[]; mark: boolean };
+
+const words: Word[] = [];
+let time = START;
+let n = 0;
+for (const { text, mark = false } of headline) {
+	for (const raw of text.split(/(\s+)/)) {
+		if (!raw) continue;
+		if (/^\s+$/.test(raw)) {
+			time += 70; // the space key
+			continue;
+		}
+		const chars = Array.from(raw).map((c) => {
+			const at = time;
+			time += BASE_STEP + ((n++ * 37) % 5) * 7 + (/[.,;:]/.test(c) ? 160 : 0);
+			return { c, at, hold: 0 };
+		});
+		words.push({ chars, mark });
+	}
+}
+
+// Each char shows the moving cursor until the next one appears
+const flat = words.flatMap((w) => w.chars);
+flat.forEach((ch, i) => (ch.hold = (flat[i + 1]?.at ?? ch.at) - ch.at));
+const typingEnd = flat.at(-1)!.at + 120;
+
+const fullText = headline.map((s) => s.text).join('');
+---
+
+<section class="hero relative flex min-h-dvh flex-col px-6" style={`--end: ${typingEnd}ms`}>
+	<div class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 pt-24 pb-section">
+		<p class="eyebrow font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+			Victor · Frontend Developer · Puebla, MX
+		</p>
+
+		<h1 class="headline max-w-[22ch] text-h1 tracking-tight text-balance sm:text-display">
+			<span class="sr-only">{fullText}</span>
+			<span aria-hidden="true">
+				{
+					words.map((word, wi) => (
+						<>
+							<span class:list={['word', word.mark && 'mark']}>
+								{word.chars.map((ch) => (
+									<span class="ch" style={`--at: ${ch.at}ms; --hold: ${ch.hold}ms`}>
+										{ch.c}
+									</span>
+								))}
+							</span>
+							{wi < words.length - 1 && ' '}
+						</>
+					))
+				}
+				<span class="caret"></span>
+			</span>
+		</h1>
+
+		<p class="reveal max-w-[60ch] text-ink-muted sm:text-h3 sm:font-normal" style="--delay: 150ms">
+			{
+				t({
+					es: 'Desarrollador frontend. Diseño y desarrollo sitios con Astro y React, y apps con Expo: rápidos, accesibles y fáciles de mantener.',
+					en: 'Frontend developer. I design and build sites with Astro and React, and apps with Expo: fast, accessible and easy to maintain.',
+				})
+			}
+		</p>
+
+		<div class="reveal flex flex-wrap gap-3" style="--delay: 300ms">
+			<a
+				href="#proyectos"
+				class="rounded-md bg-amber px-5 py-3 font-medium text-on-amber transition-colors hover:bg-amber-hover"
+			>
+				{t({ es: 'Ver proyectos', en: 'See projects' })}
+			</a>
+			<a
+				href="#contacto"
+				class="rounded-md border border-line px-5 py-3 font-medium text-ink transition-colors hover:border-ink-muted"
+			>
+				{t({ es: 'Hablemos', en: "Let's talk" })}
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.headline {
+		/* Cursor geometry shared with Logo.astro */
+		--caret-w: 0.47em;
+		--caret-h: 0.1em;
+	}
+
+	.word {
+		white-space: nowrap;
+	}
+
+	.ch {
+		position: relative;
+	}
+
+	/* Key word: amber highlight behind the text */
+	.mark {
+		background: linear-gradient(var(--amber-soft), var(--amber-soft)) no-repeat 0 88% / 100% 0.35em;
+	}
+
+	/* Final cursor: rests after the last character and blinks */
+	.caret {
+		display: inline-block;
+		width: var(--caret-w);
+		height: var(--caret-h);
+		margin-left: 0.06em;
+		border-radius: 0.02em;
+		background: var(--amber);
+		vertical-align: baseline;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.eyebrow {
+			animation: fade-up 500ms ease-out both;
+		}
+
+		/* Typing: each char switches from hidden to visible at its time (keeps layout, no shift) */
+		.ch {
+			animation: type-in 0s var(--at) both;
+		}
+
+		/* Moving cursor: shown under the newest char until the next one appears */
+		.ch::after {
+			content: '';
+			position: absolute;
+			left: 100%;
+			bottom: 0.14em;
+			width: var(--caret-w);
+			height: var(--caret-h);
+			margin-left: 0.04em;
+			background: var(--amber);
+			opacity: 0;
+			animation: caret-step var(--hold) var(--at) step-end;
+		}
+
+		.caret {
+			animation:
+				type-in 0s var(--end) both,
+				blink 1.1s steps(1, end) var(--end) infinite;
+		}
+
+		.mark {
+			animation: mark-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--end) + 80ms) both;
+		}
+
+		.reveal {
+			animation: fade-up 600ms ease-out calc(var(--end) + var(--delay, 0ms)) both;
+		}
+	}
+
+	@keyframes type-in {
+		from {
+			visibility: hidden;
+		}
+		to {
+			visibility: visible;
+		}
+	}
+
+	@keyframes caret-step {
+		from,
+		to {
+			opacity: 1;
+		}
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes mark-in {
+		from {
+			background-size: 0% 0.35em;
+		}
+	}
+
+	@keyframes fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(0.75rem);
+		}
+	}
+</style>

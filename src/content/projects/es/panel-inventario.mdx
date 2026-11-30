@@ -1,0 +1,39 @@
+---
+# TODO: placeholder case study — replace with a real project
+key: inventory-dashboard
+order: 3
+kind: web
+title: Panel de inventario para una distribuidora
+meta: 2024 · Web app + API
+summary: Panel interno que reemplazó un sistema de hojas de cálculo.
+problem: El inventario vivía en varias hojas de cálculo que nadie tenía al día; había faltantes y pedidos duplicados.
+solution: Web app con Next.js y una API en Node + Prisma, con roles, alertas de stock bajo y reportes exportables.
+result: Una sola fuente de verdad para todo el equipo y horas de trabajo manual recuperadas cada semana.
+role: Desarrollo full stack
+duration: 3 meses
+metrics:
+  - { value: '−10 h', label: por semana }
+  - { value: '0', label: hojas de cálculo }
+  - { value: '3', label: sucursales }
+stack: [Next.js, Node, Prisma, PostgreSQL]
+---
+
+## Contexto
+
+Una distribuidora con tres sucursales llevaba el inventario en hojas de cálculo que cada quien actualizaba a su manera. Nadie sabía con certeza cuánto había de cada producto.
+
+## El reto
+
+Pasar a un sistema único **sin frenar la operación diaria** y con un equipo poco acostumbrado a herramientas digitales.
+
+## Qué hice
+
+1. Migré los datos de las hojas de cálculo con un script que también detectó duplicados y errores.
+2. Construí una API en Node con Prisma sobre PostgreSQL, con roles para almacén, ventas y dirección.
+3. El panel en Next.js muestra solo lo que cada rol necesita y avisa cuando un producto baja del mínimo.
+
+Pusimos el sistema en marcha sucursal por sucursal, con una sesión de práctica de 30 minutos en cada una.
+
+## Resultado
+
+Las hojas de cálculo desaparecieron en seis semanas y el equipo recuperó alrededor de 10 horas por semana que antes iban a conciliar números.

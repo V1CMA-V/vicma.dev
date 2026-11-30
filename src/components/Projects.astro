@@ -1,0 +1,376 @@
+---
+/**
+ * Projects (case studies): problem → solution → result, metrics, stack and links.
+ *
+ * Scroll technique: each project gets a `--p` custom property (0 → 1) with its scroll progress.
+ * On md+ the visual is sticky while the text advances; `--p` drives it:
+ * - web: a tall screenshot scrolls inside a browser frame (object-position),
+ * - mobile: a phone mockup slides through its screenshots (`--s` = current screen).
+ * The step being read gets an amber border. Without JS / with reduced motion everything is static.
+ *
+ * Images: put them in /public/projects/. Web: one tall full-page screenshot (`image`).
+ * Mobile: several screenshots (`screens`, ~9:19.5). Without images a skeleton placeholder is drawn.
+ */
+import { getLang, translator } from '../i18n';
+import { projectPath } from '../projects';
+
+const lang = getLang(Astro);
+const t = translator(lang);
+
+type Project = {
+	kind: 'web' | 'mobile';
+	/** Slug of its case study page (src/content/projects/<lang>/<slug>.mdx) */
+	slug: string;
+	title: string;
+	meta: string;
+	summary: string;
+	problem: string;
+	solution: string;
+	result: string;
+	metrics: { value: string; label: string }[];
+	stack: string[];
+	links: { label: string; href: string }[];
+	image?: string;
+	screens?: string[];
+};
+
+// TODO: replace with real projects (placeholder content)
+const projects: Project[] = [
+	{
+		kind: 'web',
+		slug: t({ es: 'clinica-dental', en: 'dental-clinic' }),
+		title: t({ es: 'Sitio y citas en línea para una clínica dental', en: 'Website and online booking for a dental clinic' }),
+		meta: t({ es: '2025 · Sitio web', en: '2025 · Website' }),
+		summary: t({
+			es: 'Rediseño completo del sitio con agenda de citas integrada.',
+			en: 'Full site redesign with integrated appointment booking.',
+		}),
+		problem: t({
+			es: 'El sitio anterior tardaba más de 6 s en cargar en móvil y las citas solo se agendaban por teléfono.',
+			en: 'The old site took over 6 s to load on mobile and appointments could only be booked by phone.',
+		}),
+		solution: t({
+			es: 'Sitio estático con Astro, contenido editable y un formulario de citas conectado a Supabase con avisos por correo.',
+			en: 'Static Astro site with editable content and a booking form backed by Supabase with email notifications.',
+		}),
+		result: t({
+			es: 'Carga en poco más de un segundo y la mitad de las citas ya llegan desde la web.',
+			en: 'Loads in just over a second and half of all appointments now come through the website.',
+		}),
+		metrics: [
+			{ value: '98', label: 'Lighthouse' },
+			{ value: '1.2 s', label: t({ es: 'carga en móvil', en: 'mobile load' }) },
+			{ value: '+40%', label: t({ es: 'citas', en: 'bookings' }) },
+		],
+		stack: ['Astro', 'Tailwind', 'Supabase'],
+		links: [
+			{ label: t({ es: 'Ver sitio', en: 'Visit site' }), href: '#' },
+			{ label: t({ es: 'Código', en: 'Code' }), href: '#' },
+		],
+	},
+	{
+		kind: 'mobile',
+		slug: t({ es: 'app-cafeteria', en: 'coffee-app' }),
+		title: t({ es: 'App de pedidos para una cafetería', en: 'Ordering app for a coffee shop' }),
+		meta: t({ es: '2025 · App móvil', en: '2025 · Mobile app' }),
+		summary: t({
+			es: 'App para iOS y Android para pedir y pagar antes de llegar.',
+			en: 'iOS and Android app to order and pay ahead.',
+		}),
+		problem: t({
+			es: 'En horas pico la fila llegaba a la calle y muchos clientes se iban sin comprar.',
+			en: 'At peak hours the line reached the street and many customers left without buying.',
+		}),
+		solution: t({
+			es: 'App con Expo: menú, pedido anticipado, pago y aviso push cuando el pedido está listo.',
+			en: 'Expo app: menu, order ahead, payment and a push notification when the order is ready.',
+		}),
+		result: t({
+			es: 'Menos espera en mostrador y una base de clientes frecuentes a la que ahora pueden escribir.',
+			en: 'Shorter waits at the counter and a base of regulars they can now reach directly.',
+		}),
+		metrics: [
+			{ value: '4.8★', label: t({ es: 'en tiendas', en: 'store rating' }) },
+			{ value: '+2k', label: t({ es: 'descargas', en: 'downloads' }) },
+			{ value: '−30%', label: t({ es: 'tiempo de espera', en: 'wait time' }) },
+		],
+		stack: ['Expo', 'React Native', 'Supabase'],
+		links: [
+			{ label: 'App Store', href: '#' },
+			{ label: 'Google Play', href: '#' },
+		],
+	},
+	{
+		kind: 'web',
+		slug: t({ es: 'panel-inventario', en: 'inventory-dashboard' }),
+		title: t({ es: 'Panel de inventario para una distribuidora', en: 'Inventory dashboard for a distributor' }),
+		meta: t({ es: '2024 · Web app + API', en: '2024 · Web app + API' }),
+		summary: t({
+			es: 'Panel interno que reemplazó un sistema de hojas de cálculo.',
+			en: 'Internal dashboard that replaced a spreadsheet-based workflow.',
+		}),
+		problem: t({
+			es: 'El inventario vivía en varias hojas de cálculo que nadie tenía al día; había faltantes y pedidos duplicados.',
+			en: 'Inventory lived in several spreadsheets nobody kept up to date, causing stock-outs and duplicate orders.',
+		}),
+		solution: t({
+			es: 'Web app con Next.js y una API en Node + Prisma, con roles, alertas de stock bajo y reportes exportables.',
+			en: 'Next.js web app with a Node + Prisma API, roles, low-stock alerts and exportable reports.',
+		}),
+		result: t({
+			es: 'Una sola fuente de verdad para todo el equipo y horas de trabajo manual recuperadas cada semana.',
+			en: 'A single source of truth for the whole team and hours of manual work recovered every week.',
+		}),
+		metrics: [
+			{ value: '−10 h', label: t({ es: 'por semana', en: 'per week' }) },
+			{ value: '0', label: t({ es: 'hojas de cálculo', en: 'spreadsheets' }) },
+			{ value: '3', label: t({ es: 'sucursales', en: 'branches' }) },
+		],
+		stack: ['Next.js', 'Node', 'Prisma', 'PostgreSQL'],
+		links: [],
+	},
+];
+
+const steps = (p: Project) => [
+	{ label: t({ es: 'Problema', en: 'Problem' }), text: p.problem },
+	{ label: t({ es: 'Solución', en: 'Solution' }), text: p.solution },
+	{ label: t({ es: 'Resultado', en: 'Result' }), text: p.result },
+];
+
+const PLACEHOLDER_SCREENS = 4;
+---
+
+<section id="proyectos" class="px-6 py-section" aria-labelledby="projects-title">
+	<div class="mx-auto flex max-w-5xl flex-col gap-16 md:gap-section">
+		<header class="flex flex-col gap-3">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+				{t({ es: 'Proyectos', en: 'Projects' })}
+			</p>
+			<h2 id="projects-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
+				{t({ es: 'Casos de estudio', en: 'Case studies' })}
+			</h2>
+		</header>
+
+		{
+			projects.map((project, i) => {
+				const screens = project.screens ?? [];
+				const n = project.kind === 'mobile' ? screens.length || PLACEHOLDER_SCREENS : 1;
+				return (
+					<article class="project grid gap-10 md:grid-cols-2 md:gap-16" data-project data-screens={n} style={`--n: ${n}`}>
+						{/* Visual (sticky on md+) */}
+						<div
+							class:list={[
+								'flex items-center justify-center md:sticky md:top-[12vh] md:h-[76vh]',
+								i % 2 === 1 && 'md:order-2',
+							]}
+							aria-hidden="true"
+						>
+							{project.kind === 'web' ? (
+								<div class="browser w-full overflow-hidden rounded-lg border border-line bg-surface-raised">
+									<div class="flex gap-1.5 border-b border-line px-4 py-3">
+										<span class="size-2.5 rounded-full bg-line" />
+										<span class="size-2.5 rounded-full bg-line" />
+										<span class="size-2.5 rounded-full bg-line" />
+									</div>
+									<div class="viewport relative aspect-[4/3] overflow-hidden">
+										{project.image ? (
+											<img src={project.image} alt="" loading="lazy" class="shot size-full object-cover" />
+										) : (
+											<div class="page flex flex-col gap-4 p-6">
+												<div class="flex items-center justify-between">
+													<span class="h-3 w-16 rounded-sm bg-ink" />
+													<span class="h-3 w-24 rounded-sm bg-line" />
+												</div>
+												<span class="mt-6 h-6 w-4/5 rounded-sm bg-ink" />
+												<span class="h-6 w-3/5 rounded-sm bg-ink" />
+												<span class="h-3 w-2/3 rounded-sm bg-line" />
+												<span class="h-8 w-28 rounded-md bg-amber" />
+												<span class="mt-6 aspect-[16/7] rounded-md bg-amber-soft" />
+												<div class="grid grid-cols-3 gap-3">
+													{[0, 1, 2].map(() => (
+														<span class="aspect-square rounded-md border border-line" />
+													))}
+												</div>
+												<span class="h-3 w-3/4 rounded-sm bg-line" />
+												<span class="h-3 w-1/2 rounded-sm bg-line" />
+												<span class="mt-4 aspect-[16/6] rounded-md bg-graphite" />
+												<span class="h-3 w-2/3 rounded-sm bg-line" />
+												<span class="h-8 w-28 rounded-md bg-amber" />
+											</div>
+										)}
+									</div>
+								</div>
+							) : (
+								<div class="phone aspect-[9/19.5] w-[min(16rem,70%)] rounded-[2.25rem] bg-graphite p-2.5 shadow-xl">
+									<div class="relative size-full overflow-hidden rounded-[1.75rem] bg-surface-raised">
+										<div class="track flex h-full">
+											{screens.length
+												? screens.map((src) => <img src={src} alt="" loading="lazy" class="h-full w-full shrink-0 object-cover" />)
+												: Array.from({ length: PLACEHOLDER_SCREENS }, (_, s) => (
+														<div class="flex h-full w-full shrink-0 flex-col gap-3 p-4 pt-8">
+															<span class="h-3 w-1/2 rounded-sm bg-ink" />
+															{s % 2 === 0 ? (
+																<>
+																	<span class="aspect-[4/3] rounded-md bg-amber-soft" />
+																	<span class="h-2.5 w-3/4 rounded-sm bg-line" />
+																	<span class="h-2.5 w-1/2 rounded-sm bg-line" />
+																</>
+															) : (
+																Array.from({ length: 4 }, () => (
+																	<span class="flex items-center gap-2 rounded-md border border-line p-2">
+																		<span class="size-6 rounded-sm bg-amber-soft" />
+																		<span class="h-2.5 flex-1 rounded-sm bg-line" />
+																	</span>
+																))
+															)}
+															<span class="mt-auto h-8 rounded-md bg-amber" />
+														</div>
+													))}
+										</div>
+										<span class="absolute top-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-graphite" />
+									</div>
+								</div>
+							)}
+						</div>
+
+						{/* Text */}
+						<div class="flex flex-col gap-8">
+							<header class="flex flex-col gap-2">
+								<p class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">{project.meta}</p>
+								<h3 class="text-h2 text-balance">{project.title}</h3>
+								<p class="text-ink-muted">{project.summary}</p>
+							</header>
+
+							<ol class="flex flex-col">
+								{steps(project).map(({ label, text }, s) => (
+									<li class="step flex flex-col gap-2 border-l-2 border-line py-6 pl-6 md:min-h-[34vh] md:justify-center" data-step>
+										<span class="font-mono text-label uppercase tracking-[0.15em] text-amber-text">
+											{String(s + 1).padStart(2, '0')} · {label}
+										</span>
+										<p class="text-h3 font-normal">{text}</p>
+									</li>
+								))}
+							</ol>
+
+							<dl class="grid grid-cols-3 gap-4">
+								{project.metrics.map(({ value, label }) => (
+									<div class="flex flex-col gap-1">
+										<dt class="order-2 text-small text-ink-muted">{label}</dt>
+										<dd class="order-1 font-mono text-h2 font-bold">{value}</dd>
+									</div>
+								))}
+							</dl>
+
+							<ul class="flex flex-wrap gap-2" aria-label={t({ es: 'Tecnologías', en: 'Technologies' })}>
+								{project.stack.map((tech) => (
+									<li class="rounded-sm border border-line px-2 py-0.5 font-mono text-label text-ink-muted">{tech}</li>
+								))}
+							</ul>
+
+							<div class="flex flex-wrap gap-x-6 gap-y-2">
+								{[
+									{ label: t({ es: 'Caso completo', en: 'Full case study' }), href: projectPath(lang, project.slug) },
+									...project.links,
+								].map(({ label, href }) => (
+									<a
+										href={href}
+										class="rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4 hover:decoration-amber-hover"
+									>
+										{label} →
+									</a>
+								))}
+							</div>
+						</div>
+					</article>
+				);
+			})
+		}
+	</div>
+</section>
+
+<style>
+	/* Web: tall screenshot / placeholder page scrolls inside the frame with --p */
+	.shot {
+		object-position: 50% calc(var(--p, 0) * 100%);
+	}
+
+	.page {
+		height: 230%;
+		transform: translateY(calc(var(--p, 0) * (100% / 2.3 - 100%)));
+	}
+
+	/* Mobile: track of screens, --s is the current one */
+	.track {
+		width: calc(var(--n) * 100%);
+		transform: translateX(calc(var(--s, 0) * -100% / var(--n)));
+	}
+
+	.track > * {
+		width: calc(100% / var(--n));
+	}
+
+	.step[data-active] {
+		border-color: var(--amber);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.track {
+			transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+		}
+
+		.step {
+			transition: border-color 300ms ease;
+		}
+	}
+</style>
+
+<script>
+	const projects = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (projects.length && !reduced && 'IntersectionObserver' in window) {
+		const visible = new Set<HTMLElement>();
+		const clamp = (x: number) => Math.min(Math.max(x, 0), 1);
+		let queued = false;
+
+		const update = () => {
+			queued = false;
+			const vh = innerHeight;
+			for (const el of visible) {
+				const r = el.getBoundingClientRect();
+				// 0 when the project reaches the top area, 1 when its end reaches the bottom area
+				const p = clamp((vh * 0.4 - r.top) / Math.max(r.height - vh * 0.6, 1));
+				el.style.setProperty('--p', p.toFixed(4));
+
+				const n = Number(el.dataset.screens);
+				if (n > 1) el.style.setProperty('--s', String(Math.min(n - 1, Math.floor(p * n))));
+
+				// Active step: the last one whose top has crossed the middle of the viewport
+				const steps = el.querySelectorAll<HTMLElement>('[data-step]');
+				let active = -1;
+				steps.forEach((step, i) => {
+					if (step.getBoundingClientRect().top < vh * 0.55) active = i;
+				});
+				steps.forEach((step, i) => step.toggleAttribute('data-active', i === active));
+			}
+		};
+
+		const schedule = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(update);
+		};
+
+		const observer = new IntersectionObserver((entries) => {
+			for (const { target, isIntersecting } of entries) {
+				if (isIntersecting) visible.add(target as HTMLElement);
+				else visible.delete(target as HTMLElement);
+			}
+			schedule();
+		});
+		projects.forEach((el) => observer.observe(el));
+
+		addEventListener('scroll', schedule, { passive: true });
+		addEventListener('resize', schedule, { passive: true });
+	}
+</script>

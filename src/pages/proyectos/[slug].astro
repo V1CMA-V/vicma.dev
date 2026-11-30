@@ -1,0 +1,13 @@
+---
+import ProjectCase from '../../components/ProjectCase.astro';
+import { getProjects, projectSlug, type ProjectEntry } from '../../projects';
+
+export async function getStaticPaths() {
+	const projects = await getProjects('es');
+	return projects.map((entry) => ({ params: { slug: projectSlug(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: ProjectEntry };
+---
+
+<ProjectCase entry={entry} />

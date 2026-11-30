@@ -1,0 +1,180 @@
+---
+/**
+ * Full case study page for one project entry (shared by /proyectos/<slug> and /en/projects/<slug>).
+ * Frontmatter gives the header, facts, metrics and summary; the MDX body is the in-depth story.
+ */
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ProjectVisual from './ProjectVisual.astro';
+import { getLang, homePath, translator } from '../i18n';
+import { getProjects, getTranslation, projectUrl, type ProjectEntry } from '../projects';
+
+interface Props {
+	entry: ProjectEntry;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const lang = getLang(Astro);
+const t = translator(lang);
+const { Content } = await render(entry);
+
+// Language alternates: this page + its translation (if it exists)
+const other = lang === 'es' ? 'en' : 'es';
+const translation = await getTranslation(entry, other);
+const alternates = { [lang]: projectUrl(entry), ...(translation && { [other]: projectUrl(translation) }) };
+
+// Next project (wraps around)
+const all = await getProjects(lang);
+const next = all.length > 1 ? all[(all.findIndex((p) => p.id === entry.id) + 1) % all.length] : undefined;
+
+const facts = [
+	{ label: t({ es: 'Rol', en: 'Role' }), value: data.role },
+	{ label: t({ es: 'Duración', en: 'Duration' }), value: data.duration },
+	{ label: t({ es: 'Tipo', en: 'Type' }), value: data.meta },
+].filter((f): f is { label: string; value: string } => !!f.value);
+
+const summary = [
+	{ label: t({ es: 'Problema', en: 'Problem' }), text: data.problem },
+	{ label: t({ es: 'Solución', en: 'Solution' }), text: data.solution },
+	{ label: t({ es: 'Resultado', en: 'Result' }), text: data.result },
+];
+---
+
+<Layout title={`${data.title} · vicma`} description={data.summary} alternates={alternates} ogType="article">
+	<main id="main" class="px-6 pt-28 pb-section">
+		<article class="mx-auto flex max-w-5xl flex-col gap-16">
+			<header class="flex flex-col gap-6">
+				<a
+					href={`${homePath(lang)}#proyectos`}
+					class="group inline-flex w-fit items-center gap-2 rounded-sm font-mono text-label uppercase tracking-[0.15em] text-ink-muted transition-colors hover:text-ink"
+				>
+					<span class="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true">←</span>
+					{t({ es: 'Proyectos', en: 'Projects' })}
+				</a>
+				<div class="flex flex-col gap-4">
+					<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">{data.meta}</p>
+					<h1 class="max-w-[22ch] text-h1 tracking-tight text-balance sm:text-display">{data.title}</h1>
+					<p class="max-w-[60ch] text-ink-muted sm:text-h3 sm:font-normal">{data.summary}</p>
+				</div>
+			</header>
+
+			<div
+				class:list={[
+					'flex justify-center',
+					data.kind === 'mobile' && 'rounded-lg bg-amber-soft px-6 py-12 sm:py-16',
+				]}
+			>
+				<ProjectVisual project={data} class={data.kind === 'web' ? 'max-w-4xl' : undefined} />
+			</div>
+
+			<!-- Facts, stack, links | metrics -->
+			<div class="grid gap-12 border-y border-line py-10 md:grid-cols-[1fr_1fr]">
+				<div class="flex flex-col gap-6">
+					<dl class="grid grid-cols-2 gap-6 sm:grid-cols-3">
+						{
+							facts.map(({ label, value }) => (
+								<div class="flex flex-col gap-1">
+									<dt class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">{label}</dt>
+									<dd class="font-medium">{value}</dd>
+								</div>
+							))
+						}
+					</dl>
+					<ul class="flex flex-wrap gap-2" aria-label={t({ es: 'Tecnologías', en: 'Technologies' })}>
+						{data.stack.map((tech) => <li class="rounded-sm border border-line px-2 py-0.5 font-mono text-label text-ink-muted">{tech}</li>)}
+					</ul>
+					{
+						data.links.length > 0 && (
+							<div class="flex flex-wrap gap-x-6 gap-y-2">
+								{data.links.map(({ label, href }) => (
+									<a
+										href={href}
+										class="rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4 hover:decoration-amber-hover"
+									>
+										{label} ↗
+									</a>
+								))}
+							</div>
+						)
+					}
+				</div>
+
+				{
+					data.metrics.length > 0 && (
+						<dl class="grid grid-cols-3 gap-4 self-center">
+							{data.metrics.map(({ value, label }) => (
+								<div class="flex flex-col gap-1 border-l-2 border-amber pl-4">
+									<dt class="order-2 text-small text-ink-muted">{label}</dt>
+									<dd class="order-1 font-mono text-h2 font-bold sm:text-h1">{value}</dd>
+								</div>
+							))}
+						</dl>
+					)
+				}
+			</div>
+
+			<!-- Summary + story -->
+			<div class="grid gap-12 md:grid-cols-[1fr_2fr] md:gap-16">
+				<aside class="md:sticky md:top-24 md:self-start">
+					<h2 class="mb-4 font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+						{t({ es: 'En resumen', en: 'In short' })}
+					</h2>
+					<ol class="flex flex-col gap-5">
+						{
+							summary.map(({ label, text }, i) => (
+								<li class="flex flex-col gap-1 border-l-2 border-line pl-4">
+									<span class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">
+										{String(i + 1).padStart(2, '0')} · {label}
+									</span>
+									<p class="text-small">{text}</p>
+								</li>
+							))
+						}
+					</ol>
+				</aside>
+
+				<div class="prose">
+					<Content />
+				</div>
+			</div>
+
+			<!-- Next project + contact -->
+			<footer class="grid gap-6 md:grid-cols-2">
+				{
+					next && (
+						<a
+							href={projectUrl(next)}
+							class="group flex flex-col gap-2 rounded-md border border-line bg-surface-raised p-6 transition-colors hover:border-amber"
+						>
+							<span class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">
+								{t({ es: 'Siguiente proyecto', en: 'Next project' })}
+							</span>
+							<span class="text-h3 text-balance">{next.data.title}</span>
+							<span class="mt-auto pt-2 font-medium text-amber-text">
+								{t({ es: 'Ver caso', en: 'View case' })}{' '}
+								<span class="inline-block transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true">
+									→
+								</span>
+							</span>
+						</a>
+					)
+				}
+				<div class="flex flex-col gap-4 rounded-md bg-graphite p-6 text-on-graphite">
+					<p class="text-h3 text-balance">
+						{t({ es: '¿Tienes un proyecto parecido?', en: 'Have a similar project?' })}
+					</p>
+					<p class="text-on-graphite/70">
+						{t({ es: 'Cuéntame qué necesitas y lo vemos juntos.', en: "Tell me what you need and we'll figure it out together." })}
+					</p>
+					<a
+						href={`${homePath(lang)}#contacto`}
+						class="mt-auto w-fit rounded-md bg-amber px-5 py-3 font-medium text-on-amber transition-colors hover:bg-amber-hover"
+					>
+						{t({ es: 'Hablemos', en: "Let's talk" })}
+					</a>
+				</div>
+			</footer>
+		</article>
+	</main>
+</Layout>

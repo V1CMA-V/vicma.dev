@@ -1,0 +1,199 @@
+---
+/**
+ * About: real photo, short story, what sets me apart and something personal.
+ *
+ * - Photo: subtle parallax driven by scroll (`--p`, 0 → 1 while the section crosses the viewport).
+ * - Text: paragraphs marked `data-lines` reveal line by line when they enter the viewport.
+ *   The script splits them into the lines as laid out, animates, then restores the plain text.
+ * - Without JS / with reduced motion everything is static.
+ */
+import LogoMark from './LogoMark.astro';
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+// TODO: add your photo at public/about/victor.jpg (portrait, ~4:5) and set it here
+const photo: string | undefined = undefined;
+
+// TODO: replace with your real story (placeholder copy)
+const story = [
+	t({
+		es: 'Soy Victor, desarrollador frontend en Puebla. Empecé haciendo sitios para negocios de amigos y terminé dedicándome a construir productos web y móviles de punta a punta.',
+		en: "I'm Victor, a frontend developer based in Puebla, Mexico. I started building sites for friends' businesses and ended up building web and mobile products end to end.",
+	}),
+	t({
+		es: 'Hoy trabajo en el sector público y en proyectos propios, siempre con la misma idea: que lo que construyo sea rápido, claro y fácil de usar para cualquiera.',
+		en: 'Today I work in the public sector and on my own projects, always with the same idea: what I build should be fast, clear and easy for anyone to use.',
+	}),
+];
+
+const differentiators = [
+	t({ es: 'Hablas directamente conmigo, sin intermediarios.', en: 'You talk to me directly, no middlemen.' }),
+	t({ es: 'Diseño y desarrollo en la misma cabeza: menos idas y vueltas.', en: 'Design and code in the same head: less back and forth.' }),
+	t({ es: 'Rendimiento y accesibilidad desde el primer día, no al final.', en: 'Performance and accessibility from day one, not at the end.' }),
+];
+
+const personal = t({
+	es: 'Fuera del código: entreno casi todos los días y no me pierdo un partido de mi equipo, aunque pierdan.',
+	en: "Outside of code: I train almost every day and never miss a game of my team, even when they lose.",
+});
+---
+
+<section id="sobre-mi" class="about px-6 py-section" aria-labelledby="about-title">
+	<div class="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-[2fr_3fr] md:gap-16">
+		<div class="overflow-hidden rounded-lg">
+			{
+				photo ? (
+					<img
+						src={photo}
+						alt={t({ es: 'Foto de Victor', en: 'Photo of Victor' })}
+						width="800"
+						height="1000"
+						loading="lazy"
+						class="parallax aspect-[4/5] w-full object-cover"
+					/>
+				) : (
+					<div class="parallax grid aspect-[4/5] w-full place-items-center bg-amber-soft" aria-hidden="true">
+						<LogoMark size={96} />
+					</div>
+				)
+			}
+		</div>
+
+		<div class="flex flex-col gap-8">
+			<header class="flex flex-col gap-3">
+				<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+					{t({ es: 'Sobre mí', en: 'About me' })}
+				</p>
+				<h2 id="about-title" class="text-h2 text-balance sm:text-h1">
+					{t({ es: 'Hola, soy Victor', en: "Hi, I'm Victor" })}
+				</h2>
+			</header>
+
+			<div class="flex flex-col gap-4 sm:text-h3 sm:font-normal">
+				{story.map((p) => <p data-lines>{p}</p>)}
+			</div>
+
+			<div class="flex flex-col gap-3">
+				<h3 class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">
+					{t({ es: 'Qué me diferencia', en: 'What sets me apart' })}
+				</h3>
+				<ul class="flex flex-col gap-2">
+					{
+						differentiators.map((d) => (
+							<li class="flex gap-3">
+								<span class="mt-[0.7em] h-0.5 w-3 shrink-0 bg-amber" aria-hidden="true" />
+								<span data-lines>{d}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+
+			<p class="border-l-2 border-amber pl-5 text-ink-muted italic" data-lines>{personal}</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.parallax {
+		transform: translateY(calc((var(--p, 0.5) - 0.5) * -8%)) scale(1.12);
+	}
+
+	/* Line reveal (classes added by the script) */
+	.about[data-reveal='pending'] [data-lines] {
+		opacity: 0;
+	}
+
+	:global(.about .reveal-line) {
+		display: block;
+		overflow: hidden;
+	}
+
+	:global(.about .reveal-line > span) {
+		display: block;
+		animation: line-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 90ms) both;
+	}
+
+	@keyframes line-up {
+		from {
+			opacity: 0;
+			transform: translateY(100%);
+		}
+	}
+</style>
+
+<script>
+	const section = document.querySelector<HTMLElement>('.about');
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (section && !reduced && 'IntersectionObserver' in window) {
+		// --- Parallax ---
+		const media = section.querySelector<HTMLElement>('.parallax');
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const r = section.getBoundingClientRect();
+			const p = Math.min(Math.max((innerHeight - r.top) / (innerHeight + r.height), 0), 1);
+			media?.style.setProperty('--p', p.toFixed(4));
+		};
+		const schedule = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(update);
+		};
+		update();
+		addEventListener('scroll', schedule, { passive: true });
+		addEventListener('resize', schedule, { passive: true });
+
+		// --- Line reveal ---
+		const blocks = [...section.querySelectorAll<HTMLElement>('[data-lines]')];
+		section.dataset.reveal = 'pending';
+
+		/** Wraps each rendered line of `el` in a mask; returns how many lines it produced */
+		const splitLines = (el: HTMLElement, offset: number) => {
+			const words = el.textContent!.trim().split(/\s+/);
+			el.replaceChildren(
+				...words.flatMap((w, i) => {
+					const span = document.createElement('span');
+					span.textContent = w;
+					return i ? [document.createTextNode(' '), span] : [span];
+				}),
+			);
+			const lines: string[][] = [];
+			let top = NaN;
+			for (const span of el.querySelectorAll('span')) {
+				if (span.offsetTop !== top) lines.push([]);
+				top = span.offsetTop;
+				lines.at(-1)!.push(span.textContent!);
+			}
+			el.replaceChildren(
+				...lines.map((line, i) => {
+					const mask = document.createElement('span');
+					const inner = document.createElement('span');
+					mask.className = 'reveal-line';
+					inner.textContent = line.join(' ');
+					inner.style.setProperty('--i', String(offset + i));
+					mask.append(inner);
+					return mask;
+				}),
+			);
+			return lines.length;
+		};
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				observer.disconnect();
+				const originals = blocks.map((el) => el.textContent!);
+				let count = 0;
+				for (const el of blocks) count += splitLines(el, count);
+				section.dataset.reveal = 'in';
+				// Restore plain text once done, so it reflows normally on resize
+				setTimeout(() => blocks.forEach((el, i) => (el.textContent = originals[i])), 700 + count * 90 + 100);
+			},
+			{ threshold: 0.25 },
+		);
+		observer.observe(section);
+	}
+</script>

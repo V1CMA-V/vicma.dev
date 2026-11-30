@@ -1,0 +1,174 @@
+---
+/**
+ * Quick social proof: key numbers that count up when they enter the viewport,
+ * plus a slow, looping strip of client/company logos.
+ *
+ * - Numbers are rendered final in the HTML (SEO / no-JS); the script only animates them.
+ * - Logos: set `src` (an SVG in /public/logos/) to show an image; otherwise the name is shown as text.
+ * - prefers-reduced-motion: no count-up, and the logo strip becomes a static wrapped list.
+ */
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+// TODO: replace with real figures
+const stats = [
+	{ value: 5, prefix: '+', label: t({ es: 'años de experiencia', en: 'years of experience' }) },
+	{ value: 30, prefix: '+', label: t({ es: 'proyectos entregados', en: 'projects delivered' }) },
+	{ value: 15, prefix: '+', label: t({ es: 'clientes y empresas', en: 'clients and companies' }) },
+];
+
+// TODO: replace with real clients/companies (src: '/logos/name.svg', monochrome works best)
+const logos: { name: string; src?: string }[] = [
+	{ name: 'Cliente Uno' },
+	{ name: 'Empresa Dos' },
+	{ name: 'Studio Tres' },
+	{ name: 'Marca Cuatro' },
+	{ name: 'Grupo Cinco' },
+	{ name: 'Agencia Seis' },
+];
+---
+
+<section class="px-6 py-section" aria-labelledby="social-proof-title">
+	<div class="mx-auto flex max-w-5xl flex-col gap-16">
+		<h2 id="social-proof-title" class="sr-only">
+			{t({ es: 'Experiencia y clientes', en: 'Experience and clients' })}
+		</h2>
+
+		<dl class="grid gap-10 sm:grid-cols-3 sm:gap-6">
+			{
+				stats.map(({ value, prefix, label }) => (
+					<div class="flex flex-col gap-1 border-l-2 border-amber pl-5">
+						<dt class="order-2 text-ink-muted">{label}</dt>
+						<dd class="order-1 font-mono text-h1 font-bold tabular-nums sm:text-display">
+							{prefix}
+							<span data-count={value}>{value}</span>
+						</dd>
+					</div>
+				))
+			}
+		</dl>
+
+		<div class="flex flex-col gap-6">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-ink-muted">
+				{t({ es: 'Han confiado en mi trabajo', en: 'They have trusted my work' })}
+			</p>
+
+			<div class="marquee" role="region" aria-label={t({ es: 'Clientes', en: 'Clients' })}>
+				<div class="track">
+					{
+						[false, true].map((copy) => (
+							<ul class="group" aria-hidden={copy ? 'true' : undefined}>
+								{logos.map(({ name, src }) => (
+									<li class="shrink-0">
+										{src ? (
+											<img src={src} alt={copy ? '' : name} class="h-8 w-auto opacity-70 grayscale dark:invert" loading="lazy" />
+										) : (
+											<span class="font-mono text-h3 whitespace-nowrap text-stone">{name}</span>
+										)}
+									</li>
+								))}
+							</ul>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.marquee {
+		overflow: hidden;
+		mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+	}
+
+	.track {
+		display: flex;
+		width: max-content;
+	}
+
+	.group {
+		display: flex;
+		align-items: center;
+		gap: 4rem;
+		padding-right: 4rem; /* = gap, so the loop seam is invisible */
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.track {
+			animation: marquee 40s linear infinite;
+		}
+
+		.marquee:hover .track {
+			animation-play-state: paused;
+		}
+	}
+
+	/* Static fallback: one wrapped list, no duplicate */
+	@media (prefers-reduced-motion: reduce) {
+		.marquee {
+			mask-image: none;
+		}
+
+		.track {
+			width: auto;
+		}
+
+		.group {
+			flex-wrap: wrap;
+			gap: 1.5rem 3rem;
+			padding-right: 0;
+		}
+
+		.group[aria-hidden] {
+			display: none;
+		}
+	}
+
+	@keyframes marquee {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+</style>
+
+<script>
+	const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (!reduced && 'IntersectionObserver' in window) {
+		const DURATION = 1400;
+		const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+
+		const run = (el: HTMLElement) => {
+			const target = Number(el.dataset.count);
+			const start = performance.now();
+			const tick = (now: number) => {
+				const p = Math.min((now - start) / DURATION, 1);
+				el.textContent = String(Math.round(target * easeOut(p)));
+				if (p < 1) requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+		};
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					observer.unobserve(entry.target);
+					run(entry.target as HTMLElement);
+				}
+			},
+			{ threshold: 0.6 },
+		);
+
+		for (const el of counters) {
+			// Reserve the final width so counting doesn't shift the layout
+			el.style.display = 'inline-block';
+			el.style.minWidth = `${el.textContent!.length}ch`;
+			el.textContent = '0';
+			observer.observe(el);
+		}
+	}
+</script>

@@ -1,0 +1,251 @@
+---
+/**
+ * Testimonials: 2–3 quotes with name and role, cross-fading on a fixed beat.
+ *
+ * - All quotes share one grid cell, so the height is the tallest one (no layout shift).
+ * - Autoplay every BEAT ms; pauses on hover/focus and with the pause button (WCAG 2.2.2).
+ *   The active dot fills up to show the beat.
+ * - Without JS: all quotes are listed. Reduced motion: no autoplay, instant switch.
+ */
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+// TODO: replace with real testimonials (placeholder content)
+const quotes = [
+	{
+		text: t({
+			es: 'Victor entendió el negocio antes de escribir una línea de código. El sitio nuevo carga al instante y las citas en línea se volvieron nuestro canal principal.',
+			en: 'Victor understood the business before writing a single line of code. The new site loads instantly and online booking became our main channel.',
+		}),
+		name: 'Ana López',
+		role: t({ es: 'Directora de una clínica dental', en: 'Director, Dental Clinic' }),
+	},
+	{
+		text: t({
+			es: 'Cada semana veíamos avances reales en un enlace de prueba. Nunca tuvimos que preguntar en qué iba el proyecto.',
+			en: 'Every week we saw real progress on a preview link. We never had to ask how the project was going.',
+		}),
+		name: 'Carlos Méndez',
+		role: t({ es: 'Dueño de una cafetería', en: 'Owner, Coffee Shop' }),
+	},
+	{
+		text: t({
+			es: 'Pasamos de tres hojas de cálculo a un panel que todo el equipo usa sin capacitación. Ojalá lo hubiéramos hecho antes.',
+			en: 'We went from three spreadsheets to a dashboard the whole team uses without training. We wish we had done it sooner.',
+		}),
+		name: 'Laura Gutiérrez',
+		role: t({ es: 'Gerente de operaciones en una distribuidora', en: 'Operations manager, Distributor' }),
+	},
+];
+
+const initials = (name: string) =>
+	name
+		.split(' ')
+		.map((w) => w[0])
+		.slice(0, 2)
+		.join('');
+
+const BEAT = 7000;
+---
+
+<section id="testimonios" class="px-6 py-section" aria-labelledby="testimonials-title">
+	<div class="mx-auto flex max-w-5xl flex-col gap-12">
+		<header class="flex flex-col gap-3">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+				{t({ es: 'Testimonios', en: 'Testimonials' })}
+			</p>
+			<h2 id="testimonials-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
+				{t({ es: 'Lo que dicen mis clientes', en: 'What my clients say' })}
+			</h2>
+		</header>
+
+		<div class="testimonials flex flex-col gap-8" style={`--beat: ${BEAT}ms`} data-beat={BEAT}>
+			<div class="slides grid gap-12">
+				{
+					quotes.map(({ text, name, role }, i) => (
+						<figure class="slide flex max-w-3xl flex-col gap-8" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${quotes.length}`}>
+							<blockquote class="relative text-h3 font-normal text-balance sm:text-h2 sm:font-normal">
+								<span class="absolute -top-4 -left-1 font-mono text-display leading-none text-amber select-none" aria-hidden="true">
+									“
+								</span>
+								<p class="relative">{text}</p>
+							</blockquote>
+							<figcaption class="flex items-center gap-4">
+								<span class="grid size-12 place-items-center rounded-full bg-graphite font-mono font-bold text-on-graphite" aria-hidden="true">
+									{initials(name)}
+								</span>
+								<span class="flex flex-col">
+									<span class="font-medium">{name}</span>
+									<span class="text-small text-ink-muted">{role}</span>
+								</span>
+							</figcaption>
+						</figure>
+					))
+				}
+			</div>
+
+			<div class="controls hidden items-center gap-4">
+				<div class="flex gap-2">
+					{
+						quotes.map((_, i) => (
+							<button
+								type="button"
+								class="dot relative h-1.5 w-10 overflow-hidden rounded-full bg-line"
+								data-go={i}
+								aria-label={t({ es: `Testimonio ${i + 1}`, en: `Testimonial ${i + 1}` })}
+							>
+								<span class="fill absolute inset-0 origin-left bg-amber" />
+							</button>
+						))
+					}
+				</div>
+				<button
+					type="button"
+					class="toggle rounded-sm font-mono text-label uppercase tracking-[0.15em] text-ink-muted hover:text-ink"
+					data-label-pause={t({ es: 'Pausar', en: 'Pause' })}
+					data-label-play={t({ es: 'Reproducir', en: 'Play' })}
+				>
+					{t({ es: 'Pausar', en: 'Pause' })}
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* Live: stack every quote in the same cell and cross-fade */
+	.testimonials[data-live] .slide {
+		grid-area: 1 / 1;
+	}
+
+	.testimonials[data-live] .slide:not([data-active]) {
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	.testimonials[data-live] .controls {
+		display: flex;
+	}
+
+	.fill {
+		transform: scaleX(0);
+	}
+
+	.dot[aria-current='true'] .fill {
+		transform: scaleX(1);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.slide {
+			transition:
+				opacity 900ms ease,
+				visibility 900ms;
+		}
+
+		/* Beat progress on the active dot while playing */
+		.testimonials[data-playing] .dot[aria-current='true'] .fill {
+			animation: beat var(--beat) linear both;
+		}
+
+		.testimonials[data-paused] .dot[aria-current='true'] .fill {
+			animation-play-state: paused;
+		}
+	}
+
+	@keyframes beat {
+		from {
+			transform: scaleX(0);
+		}
+	}
+</style>
+
+<script>
+	const root = document.querySelector<HTMLElement>('.testimonials');
+
+	if (root) {
+		const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+		const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
+		const toggle = root.querySelector<HTMLButtonElement>('.toggle')!;
+		const BEAT = Number(root.dataset.beat);
+		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let current = 0;
+		let playing = !reduced;
+		let hold = false; // hover / focus inside
+		let timer: number | undefined;
+		let started = 0;
+		let remaining = BEAT;
+
+		root.dataset.live = '';
+		root.setAttribute('aria-roledescription', 'carousel');
+
+		const show = (i: number) => {
+			current = (i + slides.length) % slides.length;
+			slides.forEach((s, n) => s.toggleAttribute('data-active', n === current));
+			dots.forEach((d, n) => d.setAttribute('aria-current', String(n === current)));
+			// restart the dot's beat animation
+			const fill = dots[current].querySelector<HTMLElement>('.fill')!;
+			fill.style.animation = 'none';
+			void fill.offsetWidth;
+			fill.style.animation = '';
+		};
+
+		const schedule = (ms: number) => {
+			clearTimeout(timer);
+			started = Date.now();
+			remaining = ms;
+			timer = window.setTimeout(() => {
+				show(current + 1);
+				schedule(BEAT);
+			}, ms);
+		};
+
+		const sync = () => {
+			const running = playing && !hold;
+			root.toggleAttribute('data-playing', playing);
+			root.toggleAttribute('data-paused', !running);
+			toggle.textContent = playing ? toggle.dataset.labelPause! : toggle.dataset.labelPlay!;
+			// Announce changes only when the user is driving it
+			root.querySelector('.slides')!.setAttribute('aria-live', running ? 'off' : 'polite');
+		};
+
+		const pause = () => {
+			clearTimeout(timer);
+			remaining = Math.max(remaining - (Date.now() - started), 0);
+		};
+
+		const go = (i: number) => {
+			show(i);
+			if (playing && !hold) schedule(BEAT);
+			else remaining = BEAT;
+		};
+
+		dots.forEach((dot) => dot.addEventListener('click', () => go(Number(dot.dataset.go))));
+
+		toggle.addEventListener('click', () => {
+			playing = !playing;
+			if (playing && !hold) schedule(remaining);
+			else pause();
+			sync();
+		});
+
+		const setHold = (value: boolean) => {
+			if (hold === value) return;
+			hold = value;
+			if (!playing) return sync();
+			if (hold) pause();
+			else schedule(remaining);
+			sync();
+		};
+
+		root.addEventListener('mouseenter', () => setHold(true));
+		root.addEventListener('mouseleave', () => setHold(root.contains(document.activeElement)));
+		root.addEventListener('focusin', () => setHold(true));
+		root.addEventListener('focusout', (e) => setHold(root.contains(e.relatedTarget as Node) || root.matches(':hover')));
+
+		show(0);
+		sync();
+		if (playing) schedule(BEAT);
+	}
+</script>

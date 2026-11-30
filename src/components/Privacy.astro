@@ -1,0 +1,181 @@
+---
+/**
+ * Privacy notice (aviso de privacidad integral) for the contact form,
+ * per Mexico's Ley Federal de Protección de Datos Personales en Posesión de los Particulares
+ * (DOF 20/03/2025). Shared by /privacidad and /en/privacy.
+ *
+ * TODO: have it reviewed legally; fill owner data in src/site.ts; update the form provider name
+ * and `updated` when anything changes.
+ */
+import Layout from '../layouts/Layout.astro';
+import { getLang, homePath, translator } from '../i18n';
+import { email, owner, privacyPath } from '../site';
+
+const lang = getLang(Astro);
+const t = translator(lang);
+
+// Last update (shown on the page)
+const updated = new Date('2026-11-30');
+const updatedLabel = updated.toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', {
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	timeZone: 'UTC',
+});
+
+// TODO: name of the service that receives the form (Formspree, Web3Forms…)
+const formProvider = t({ es: 'un proveedor de formularios en línea', en: 'an online form provider' });
+
+const mail = `<a href="mailto:${email}">${email}</a>`;
+
+const sections: { title: string; body: string[] }[] = [
+	{
+		title: t({ es: 'Responsable', en: 'Data controller' }),
+		body: [
+			t({
+				es: `<strong>${owner.legalName}</strong> (“vicma”), con domicilio en ${owner.address}, es responsable del tratamiento de los datos personales que nos proporciones a través de este sitio. Para cualquier asunto relacionado con este aviso puedes escribir a ${mail}.`,
+				en: `<strong>${owner.legalName}</strong> (“vicma”), located in ${owner.address}, is responsible for the processing of the personal data you provide through this website. For any matter related to this notice, write to ${mail}.`,
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Datos que recabamos', en: 'Data we collect' }),
+		body: [
+			t({
+				es: 'A través del formulario de contacto recabamos únicamente: nombre, correo electrónico, tipo de proyecto y, de forma opcional, el presupuesto estimado. <strong>No recabamos datos personales sensibles.</strong>',
+				en: 'Through the contact form we only collect: name, email address, project type and, optionally, an estimated budget. <strong>We do not collect sensitive personal data.</strong>',
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Finalidades', en: 'Purposes' }),
+		body: [
+			t({
+				es: 'Usamos tus datos para: responder tu mensaje, darte información sobre los servicios que solicitas, preparar una propuesta o cotización y dar seguimiento a la relación comercial que, en su caso, se establezca. Estas finalidades son necesarias para atender tu solicitud.',
+				en: 'We use your data to: reply to your message, give you information about the services you request, prepare a proposal or quote, and follow up on any business relationship that may result. These purposes are necessary to handle your request.',
+			}),
+			t({
+				es: 'No usamos tus datos para publicidad, no los vendemos y no te agregaremos a listas de correo sin tu consentimiento.',
+				en: "We don't use your data for advertising, we don't sell it, and we won't add you to mailing lists without your consent.",
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Transferencias y encargados', en: 'Transfers and processors' }),
+		body: [
+			t({
+				es: `No transferimos tus datos personales a terceros. El formulario se procesa mediante ${formProvider}, que actúa solo como encargado: recibe la información para entregárnosla y no puede usarla para fines propios. Sus servidores pueden encontrarse fuera de México.`,
+				en: `We don't transfer your personal data to third parties. The form is processed by ${formProvider}, which acts only as a processor: it receives the information to deliver it to us and may not use it for its own purposes. Its servers may be located outside Mexico.`,
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Derechos ARCO', en: 'Your rights (ARCO)' }),
+		body: [
+			t({
+				es: `Tienes derecho a <strong>acceder</strong> a tus datos, <strong>rectificarlos</strong> si son inexactos, <strong>cancelarlos</strong> cuando consideres que no se requieren y <strong>oponerte</strong> a su uso para fines específicos. Para ejercerlos, envía una solicitud a ${mail} con tu nombre, un medio para responderte, el derecho que deseas ejercer y una descripción clara de los datos involucrados.`,
+				en: `You have the right to <strong>access</strong> your data, <strong>rectify</strong> it if inaccurate, <strong>cancel</strong> it when you consider it unnecessary, and <strong>object</strong> to its use for specific purposes. To exercise them, email ${mail} with your name, a way to reply to you, the right you want to exercise and a clear description of the data involved.`,
+			}),
+			t({
+				es: 'Responderemos en un plazo máximo de 20 días hábiles y, si procede, haremos efectiva la solicitud dentro de los 15 días hábiles siguientes.',
+				en: 'We will reply within 20 business days at most and, if applicable, carry out the request within the following 15 business days.',
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Revocación del consentimiento', en: 'Withdrawing consent' }),
+		body: [
+			t({
+				es: `Puedes revocar en cualquier momento el consentimiento que nos diste para tratar tus datos escribiendo a ${mail}. Ten en cuenta que, si lo revocas, es posible que no podamos seguir atendiendo tu solicitud.`,
+				en: `You can withdraw your consent at any time by writing to ${mail}. Note that if you do, we may no longer be able to handle your request.`,
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Conservación', en: 'Retention' }),
+		body: [
+			t({
+				es: 'Conservamos tus datos solo durante el tiempo necesario para atender tu solicitud y, en su caso, la relación comercial; después los eliminamos de forma segura.',
+				en: 'We keep your data only as long as needed to handle your request and any resulting business relationship; after that we delete it securely.',
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Cookies y tecnologías de rastreo', en: 'Cookies and tracking' }),
+		body: [
+			t({
+				es: 'Este sitio no usa cookies de publicidad ni de rastreo. Solo guarda en tu navegador tu preferencia de tema (claro u oscuro), que no es un dato personal y nunca sale de tu dispositivo.',
+				en: "This site doesn't use advertising or tracking cookies. It only stores your theme preference (light or dark) in your browser, which is not personal data and never leaves your device.",
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Cambios a este aviso', en: 'Changes to this notice' }),
+		body: [
+			t({
+				es: 'Cualquier cambio a este aviso de privacidad se publicará en esta misma página, con su fecha de actualización.',
+				en: 'Any change to this privacy notice will be published on this page, along with its update date.',
+			}),
+		],
+	},
+	{
+		title: t({ es: 'Autoridad', en: 'Authority' }),
+		body: [
+			t({
+				es: 'Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir a la autoridad competente en la materia, actualmente la Secretaría Anticorrupción y Buen Gobierno.',
+				en: "If you believe your right to personal data protection has been violated, you may contact Mexico's competent authority, currently the Secretaría Anticorrupción y Buen Gobierno (Ministry of Anti-Corruption and Good Governance).",
+			}),
+		],
+	},
+];
+---
+
+<Layout
+	title={t({ es: 'Aviso de privacidad · vicma', en: 'Privacy notice · vicma' })}
+	description={t({
+		es: 'Cómo se tratan los datos personales que compartes a través de vicma.dev.',
+		en: 'How the personal data you share through vicma.dev is handled.',
+	})}
+	alternates={{ es: privacyPath('es'), en: privacyPath('en') }}
+>
+	<main id="main" class="px-6 pt-28 pb-section">
+		<article class="mx-auto flex max-w-3xl flex-col gap-12">
+			<header class="flex flex-col gap-4">
+				<a
+					href={homePath(lang)}
+					class="group inline-flex w-fit items-center gap-2 rounded-sm font-mono text-label uppercase tracking-[0.15em] text-ink-muted transition-colors hover:text-ink"
+				>
+					<span class="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" aria-hidden="true">←</span>
+					{t({ es: 'Inicio', en: 'Home' })}
+				</a>
+				<h1 class="text-h1 tracking-tight text-balance">{t({ es: 'Aviso de privacidad', en: 'Privacy notice' })}</h1>
+				<p class="text-ink-muted">
+					{t({ es: 'Última actualización:', en: 'Last updated:' })}{' '}
+					<time datetime={updated.toISOString().slice(0, 10)}>{updatedLabel}</time>
+				</p>
+				{
+					lang === 'en' && (
+						<p class="rounded-md border border-line bg-surface-raised p-4 text-small text-ink-muted">
+							This is a translation for convenience. The Spanish version is the one that applies under Mexican law.
+						</p>
+					)
+				}
+			</header>
+
+			<div class="prose">
+				{
+					sections.map(({ title, body }, i) => (
+						<>
+							<h2>
+								<span class="font-mono text-amber-text">{String(i + 1).padStart(2, '0')}</span> {title}
+							</h2>
+							{body.map((html) => (
+								<p set:html={html} />
+							))}
+						</>
+					))
+				}
+			</div>
+		</article>
+	</main>
+</Layout>

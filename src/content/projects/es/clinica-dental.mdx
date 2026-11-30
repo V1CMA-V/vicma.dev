@@ -1,0 +1,44 @@
+---
+# TODO: placeholder case study — replace with a real project
+key: dental-clinic
+order: 1
+kind: web
+title: Sitio y citas en línea para una clínica dental
+meta: 2025 · Sitio web
+summary: Rediseño completo del sitio con agenda de citas integrada.
+problem: El sitio anterior tardaba más de 6 s en cargar en móvil y las citas solo se agendaban por teléfono.
+solution: Sitio estático con Astro, contenido editable y un formulario de citas conectado a Supabase con avisos por correo.
+result: Carga en poco más de un segundo y la mitad de las citas ya llegan desde la web.
+role: Diseño y desarrollo
+duration: 6 semanas
+metrics:
+  - { value: '98', label: Lighthouse }
+  - { value: '1.2 s', label: carga en móvil }
+  - { value: '+40%', label: citas }
+stack: [Astro, Tailwind, Supabase]
+links:
+  - { label: Ver sitio, href: '#' }
+  - { label: Código, href: '#' }
+---
+
+## Contexto
+
+La clínica tenía un sitio hecho con un constructor visual que nadie se atrevía a tocar. La mayoría de sus pacientes llegaban desde el celular, pero la página tardaba en cargar y el único camino para agendar era llamar en horario de oficina.
+
+## El reto
+
+- Que el sitio cargara rápido en datos móviles.
+- Que los pacientes pudieran pedir cita a cualquier hora.
+- Que el equipo pudiera actualizar horarios, servicios y promociones sin depender de nadie.
+
+## Qué hice
+
+Empecé con dos entrevistas cortas: una con la doctora y otra con la recepcionista, que era quien más sufría con las llamadas. De ahí salió un mapa del sitio con solo cuatro páginas y una idea central: **pedir cita tenía que estar a un toque desde cualquier lugar**.
+
+El sitio se construyó con Astro como sitio estático, así que el HTML llega listo y casi sin JavaScript. Las citas se guardan en Supabase y la recepción recibe un correo con cada solicitud para confirmarla.
+
+> La recepcionista dejó de pasar la mañana al teléfono. Ese fue el verdadero indicador de éxito.
+
+## Resultado
+
+En el primer mes, la mitad de las citas llegaron desde el formulario. El sitio pasó de más de 6 s a 1.2 s de carga en móvil y obtiene 98 en Lighthouse.

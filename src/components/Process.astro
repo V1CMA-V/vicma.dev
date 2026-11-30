@@ -1,0 +1,151 @@
+---
+/**
+ * Process: how I work, step by step, to remove uncertainty for the client.
+ *
+ * A vertical amber line draws itself with scroll (`--p`, 0 → 1) and "lights up" each step
+ * as it reaches its dot. Without JS / with reduced motion the line is full and every step is lit.
+ */
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+const steps = [
+	{
+		title: t({ es: 'Descubrimiento', en: 'Discovery' }),
+		text: t({
+			es: 'Una llamada para entender tu negocio, tus usuarios y qué tiene que lograr el proyecto. Defino alcance, tiempos y presupuesto por escrito.',
+			en: 'A call to understand your business, your users and what the project has to achieve. I define scope, timeline and budget in writing.',
+		}),
+		output: t({ es: 'Propuesta con alcance, fechas y costo', en: 'Proposal with scope, dates and cost' }),
+	},
+	{
+		title: t({ es: 'Diseño', en: 'Design' }),
+		text: t({
+			es: 'Estructura y diseño de las pantallas clave antes de escribir código, para que veas cómo se verá y ajustemos a tiempo.',
+			en: 'Structure and design of the key screens before writing code, so you see how it will look and we adjust early.',
+		}),
+		output: t({ es: 'Prototipo navegable', en: 'Clickable prototype' }),
+	},
+	{
+		title: t({ es: 'Desarrollo', en: 'Development' }),
+		text: t({
+			es: 'Construyo por etapas con avances semanales en un enlace de prueba. Siempre sabes en qué punto va el proyecto.',
+			en: 'I build in stages with weekly progress on a preview link. You always know where the project stands.',
+		}),
+		output: t({ es: 'Avances semanales en vivo', en: 'Weekly live previews' }),
+	},
+	{
+		title: t({ es: 'Entrega y soporte', en: 'Launch and support' }),
+		text: t({
+			es: 'Publicación, dominio y analítica listos. Te explico cómo administrarlo y quedo disponible para ajustes y mejoras.',
+			en: 'Launch with domain and analytics set up. I show you how to manage it and stay available for fixes and improvements.',
+		}),
+		output: t({ es: '30 días de soporte incluidos', en: '30 days of support included' }),
+	},
+];
+---
+
+<section id="proceso" class="px-6 py-section" aria-labelledby="process-title">
+	<div class="mx-auto flex max-w-5xl flex-col gap-12">
+		<header class="flex flex-col gap-3">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+				{t({ es: 'Proceso', en: 'Process' })}
+			</p>
+			<h2 id="process-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
+				{t({ es: 'Cómo trabajamos juntos', en: 'How we work together' })}
+			</h2>
+		</header>
+
+		<ol class="process relative flex max-w-2xl flex-col gap-12 md:gap-16">
+			<span class="absolute top-3 bottom-3 left-[11px] w-0.5 bg-line" aria-hidden="true"></span>
+			<span class="line absolute top-3 bottom-3 left-[11px] w-0.5 bg-amber" aria-hidden="true"></span>
+
+			{
+				steps.map(({ title, text, output }, i) => (
+					<li class="step relative grid grid-cols-[1.5rem_1fr] gap-x-6" data-step>
+						<span class="dot relative z-10 mt-1 size-6 rounded-full border-2 border-line bg-surface" aria-hidden="true" />
+						<div class="flex flex-col gap-2">
+							<span class="num font-mono text-label uppercase tracking-[0.15em] text-ink-muted">
+								{String(i + 1).padStart(2, '0')}
+							</span>
+							<h3 class="title text-h3 text-ink-muted">{title}</h3>
+							<p class="text-ink-muted">{text}</p>
+							<p class="mt-1 font-mono text-small text-ink">→ {output}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.line {
+		transform-origin: top;
+		transform: scaleY(var(--p, 1));
+	}
+
+	/* Lit step (all of them when the script isn't running) */
+	.process:not([data-live]) .dot,
+	.step[data-lit] .dot {
+		border-color: var(--amber);
+		background: var(--amber);
+		box-shadow: 0 0 0 6px var(--amber-soft);
+	}
+
+	.process:not([data-live]) .title,
+	.step[data-lit] .title {
+		color: var(--ink);
+	}
+
+	.process:not([data-live]) .num,
+	.step[data-lit] .num {
+		color: var(--amber-text);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.dot,
+		.title,
+		.num {
+			transition:
+				background-color 300ms ease,
+				border-color 300ms ease,
+				box-shadow 400ms ease,
+				color 300ms ease;
+		}
+	}
+</style>
+
+<script>
+	const list = document.querySelector<HTMLElement>('.process');
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (list && !reduced) {
+		list.dataset.live = '';
+		const steps = [...list.querySelectorAll<HTMLElement>('[data-step]')];
+		let queued = false;
+
+		const update = () => {
+			queued = false;
+			// The line's tip follows a point at 60% of the viewport height
+			const tip = innerHeight * 0.6;
+			const r = list.getBoundingClientRect();
+			const p = Math.min(Math.max((tip - r.top) / r.height, 0), 1);
+			list.style.setProperty('--p', p.toFixed(4));
+			for (const step of steps) {
+				const dot = step.querySelector('.dot')!.getBoundingClientRect();
+				step.toggleAttribute('data-lit', dot.top + dot.height / 2 <= tip);
+			}
+		};
+
+		const schedule = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(update);
+		};
+
+		update();
+		addEventListener('scroll', schedule, { passive: true });
+		addEventListener('resize', schedule, { passive: true });
+	}
+</script>

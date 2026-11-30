@@ -1,0 +1,141 @@
+---
+/**
+ * 404 in the brand's terminal style: a big "404_" with the amber cursor and a fake shell
+ * session that tries to `cd` into the missing path.
+ *
+ * Static hosts serve one /404.html for every language, so both copies are rendered and a
+ * small script shows the English one for /en/ URLs (Spanish is the no-JS default).
+ */
+import Layout from '../layouts/Layout.astro';
+
+const copy = {
+	es: {
+		title: 'Esta página no existe',
+		text: 'Puede que el enlace esté roto o que la página se haya movido. Mejor volvamos a terreno conocido.',
+		error: 'no existe el archivo o directorio',
+		home: 'Volver al inicio',
+		projects: 'Ver proyectos',
+		homeHref: '/',
+	},
+	en: {
+		title: "This page doesn't exist",
+		text: 'The link may be broken or the page may have moved. Let’s get back to familiar ground.',
+		error: 'no such file or directory',
+		home: 'Back to home',
+		projects: 'See projects',
+		homeHref: '/en/',
+	},
+};
+---
+
+<Layout title="404 · vicma" description="Página no encontrada / Page not found" noindex>
+	<main id="main" class="grid min-h-dvh place-items-center px-6 pt-24 pb-section">
+		{
+			(['es', 'en'] as const).map((lang) => {
+				const c = copy[lang];
+				return (
+					<div class="not-found flex w-full max-w-2xl flex-col gap-8" data-lang={lang} lang={lang} hidden={lang === 'en'}>
+						<p class="code font-mono text-[clamp(5rem,22vw,10rem)] leading-none font-bold tracking-tighter" aria-hidden="true">
+							404<span class="cursor" />
+						</p>
+
+						<div class="flex flex-col gap-3">
+							<h1 class="text-h2 text-balance sm:text-h1">{c.title}</h1>
+							<p class="max-w-[48ch] text-ink-muted">{c.text}</p>
+						</div>
+
+						<div class="terminal overflow-x-auto rounded-md bg-graphite p-5 font-mono text-code text-on-graphite" aria-hidden="true">
+							<p class="whitespace-nowrap">
+								<span class="text-amber">~/vicma.dev</span> <span class="opacity-60">$</span> cd <span class="path">/…</span>
+							</p>
+							<p class="line-2 whitespace-nowrap opacity-70">
+								cd: {c.error}: <span class="path">/…</span>
+							</p>
+							<p class="line-3 whitespace-nowrap">
+								<span class="text-amber">~/vicma.dev</span> <span class="opacity-60">$</span> cd ~{' '}
+								<span class="prompt-cursor" />
+							</p>
+						</div>
+
+						<div class="flex flex-wrap gap-3">
+							<a href={c.homeHref} class="rounded-md bg-amber px-5 py-3 font-medium text-on-amber transition-colors hover:bg-amber-hover">
+								{c.home}
+							</a>
+							<a
+								href={`${c.homeHref}#proyectos`}
+								class="rounded-md border border-line px-5 py-3 font-medium text-ink transition-colors hover:border-ink-muted"
+							>
+								{c.projects}
+							</a>
+						</div>
+					</div>
+				);
+			})
+		}
+	</main>
+</Layout>
+
+<style>
+	/* Big amber cursor after "404", same proportions as the logo */
+	.cursor {
+		display: inline-block;
+		width: 0.47em;
+		height: 0.1em;
+		margin-left: 0.06em;
+		border-radius: 0.02em;
+		background: var(--amber);
+	}
+
+	.prompt-cursor {
+		display: inline-block;
+		width: 0.6em;
+		height: 1.1em;
+		vertical-align: text-bottom;
+		background: var(--amber);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.cursor,
+		.prompt-cursor {
+			animation: blink 1.1s steps(1, end) infinite;
+		}
+
+		/* The shell "replies" one line at a time */
+		.line-2,
+		.line-3 {
+			animation: appear 0s both;
+		}
+
+		.line-2 {
+			animation-delay: 600ms;
+		}
+
+		.line-3 {
+			animation-delay: 1200ms;
+		}
+	}
+
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes appear {
+		from {
+			visibility: hidden;
+		}
+	}
+</style>
+
+<script>
+	const isEn = location.pathname.startsWith('/en/');
+	const path = decodeURIComponent(location.pathname);
+
+	for (const el of document.querySelectorAll<HTMLElement>('.not-found')) {
+		el.hidden = (el.dataset.lang === 'en') !== isEn;
+	}
+	document.querySelectorAll('.path').forEach((el) => (el.textContent = path));
+
+	if (isEn) document.documentElement.lang = 'en';
+</script>

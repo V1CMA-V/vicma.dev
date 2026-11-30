@@ -1,0 +1,137 @@
+---
+/**
+ * FAQ: answers the usual objections before contact (price, timing, remote, maintenance, invoices).
+ * Native <details> accordion (accessible, no JS); opening animates where `::details-content`
+ * is supported. Emits FAQPage structured data for search engines.
+ */
+import { getLang, homePath, translator } from '../i18n';
+
+const lang = getLang(Astro);
+const t = translator(lang);
+
+// TODO: adjust answers to your real conditions (prices, invoicing, support terms)
+const faqs = [
+	{
+		q: t({ es: '¿Cuánto cuesta un proyecto?', en: 'How much does a project cost?' }),
+		a: t({
+			es: 'Depende del alcance. Como referencia, una landing page empieza desde $15,000 MXN y un sitio o app a medida se cotiza después de una llamada de descubrimiento. Siempre recibes una propuesta con precio cerrado antes de empezar.',
+			en: 'It depends on scope. As a reference, a landing page starts at around $800 USD, and custom sites or apps are quoted after a discovery call. You always get a fixed-price proposal before we start.',
+		}),
+	},
+	{
+		q: t({ es: '¿Cuánto tarda?', en: 'How long does it take?' }),
+		a: t({
+			es: 'Una landing page toma de 2 a 3 semanas; un sitio completo, de 4 a 8; una app móvil o una web app, de 8 a 12. La propuesta incluye un calendario con fechas por etapa.',
+			en: 'A landing page takes 2–3 weeks; a full website 4–8; a mobile or web app 8–12. The proposal includes a timeline with dates for each stage.',
+		}),
+	},
+	{
+		q: t({ es: '¿Trabajas en remoto?', en: 'Do you work remotely?' }),
+		a: t({
+			es: 'Sí. Trabajo con clientes de cualquier ciudad por videollamada, y si estás en Puebla también podemos vernos en persona.',
+			en: "Yes. I work with clients anywhere over video calls, and if you're in Puebla, Mexico, we can also meet in person.",
+		}),
+	},
+	{
+		q: t({ es: '¿Das mantenimiento después de entregar?', en: 'Do you offer maintenance after launch?' }),
+		a: t({
+			es: 'Todos los proyectos incluyen 30 días de soporte para ajustes. Después puedes contratar un plan mensual de mantenimiento o pedirme cambios por proyecto.',
+			en: 'Every project includes 30 days of support for fixes. After that you can get a monthly maintenance plan or request changes per project.',
+		}),
+	},
+	{
+		q: t({ es: '¿Emites factura?', en: 'Do you issue invoices?' }),
+		a: t({
+			es: 'Sí, emito factura (CFDI) para clientes en México. Para clientes en el extranjero envío factura internacional.',
+			en: 'Yes. I issue invoices for clients both in Mexico (CFDI) and abroad.',
+		}),
+	},
+	{
+		q: t({ es: '¿Qué necesito para empezar?', en: 'What do I need to get started?' }),
+		a: t({
+			es: 'Solo una idea clara de lo que quieres lograr. Si ya tienes logo, textos o fotos, mejor; si no, te ayudo a definirlos durante la etapa de diseño.',
+			en: "Just a clear idea of what you want to achieve. If you already have a logo, copy or photos, great; if not, I'll help you define them during design.",
+		}),
+	},
+];
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	inLanguage: lang,
+	mainEntity: faqs.map(({ q, a }) => ({
+		'@type': 'Question',
+		name: q,
+		acceptedAnswer: { '@type': 'Answer', text: a },
+	})),
+};
+---
+
+<section id="faq" class="px-6 py-section" aria-labelledby="faq-title">
+	<div class="mx-auto grid max-w-5xl gap-12 md:grid-cols-[2fr_3fr] md:gap-16">
+		<header class="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">FAQ</p>
+			<h2 id="faq-title" class="text-h2 text-balance sm:text-h1">
+				{t({ es: 'Preguntas frecuentes', en: 'Frequently asked questions' })}
+			</h2>
+			<p class="text-ink-muted">
+				{t({ es: '¿No está tu pregunta?', en: "Don't see your question?" })}{' '}
+				<a href={`${homePath(lang)}#contacto`} class="rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4">
+					{t({ es: 'Escríbeme', en: 'Write to me' })}
+				</a>
+			</p>
+		</header>
+
+		<div class="flex flex-col border-t border-line">
+			{
+				faqs.map(({ q, a }) => (
+					<details class="faq group border-b border-line" name="faq">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-5 text-h3 font-normal transition-colors hover:text-amber-text [&::-webkit-details-marker]:hidden">
+							{q}
+							<span class="icon relative size-4 shrink-0" aria-hidden="true">
+								<span class="absolute top-1/2 left-0 h-0.5 w-full -translate-y-1/2 bg-current" />
+								<span class="bar-v absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2 bg-current" />
+							</span>
+						</summary>
+						<p class="max-w-[60ch] pb-6 text-ink-muted">{a}</p>
+					</details>
+				))
+			}
+		</div>
+	</div>
+
+	<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+	.faq[open] summary {
+		color: var(--amber-text);
+	}
+
+	.faq[open] .bar-v {
+		transform: translateX(-50%) rotate(90deg);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.bar-v {
+			transition: transform 250ms ease;
+		}
+
+		/* Smooth open/close where supported (progressive enhancement) */
+		.faq {
+			interpolate-size: allow-keywords;
+		}
+
+		.faq::details-content {
+			block-size: 0;
+			overflow: hidden;
+			transition:
+				block-size 300ms ease,
+				content-visibility 300ms allow-discrete;
+		}
+
+		.faq[open]::details-content {
+			block-size: auto;
+		}
+	}
+</style>

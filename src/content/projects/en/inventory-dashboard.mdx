@@ -1,0 +1,39 @@
+---
+# TODO: placeholder case study — replace with a real project
+key: inventory-dashboard
+order: 3
+kind: web
+title: Inventory dashboard for a distributor
+meta: 2024 · Web app + API
+summary: Internal dashboard that replaced a spreadsheet-based workflow.
+problem: Inventory lived in several spreadsheets nobody kept up to date, causing stock-outs and duplicate orders.
+solution: Next.js web app with a Node + Prisma API, roles, low-stock alerts and exportable reports.
+result: A single source of truth for the whole team and hours of manual work recovered every week.
+role: Full-stack development
+duration: 3 months
+metrics:
+  - { value: '−10 h', label: per week }
+  - { value: '0', label: spreadsheets }
+  - { value: '3', label: branches }
+stack: [Next.js, Node, Prisma, PostgreSQL]
+---
+
+## Context
+
+A distributor with three branches tracked inventory in spreadsheets that everyone updated their own way. Nobody knew for sure how much of each product they had.
+
+## The challenge
+
+Move to a single system **without slowing down daily operations**, with a team not used to digital tools.
+
+## What I did
+
+1. Migrated the spreadsheet data with a script that also caught duplicates and errors.
+2. Built a Node API with Prisma on PostgreSQL, with roles for warehouse, sales and management.
+3. The Next.js dashboard shows each role only what it needs and alerts when a product drops below its minimum.
+
+We rolled it out branch by branch, with a 30-minute practice session at each one.
+
+## Result
+
+The spreadsheets were gone within six weeks, and the team got back around 10 hours a week previously spent reconciling numbers.

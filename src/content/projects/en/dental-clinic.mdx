@@ -1,0 +1,44 @@
+---
+# TODO: placeholder case study — replace with a real project
+key: dental-clinic
+order: 1
+kind: web
+title: Website and online booking for a dental clinic
+meta: 2025 · Website
+summary: Full site redesign with integrated appointment booking.
+problem: The old site took over 6 s to load on mobile and appointments could only be booked by phone.
+solution: Static Astro site with editable content and a booking form backed by Supabase with email notifications.
+result: Loads in just over a second and half of all appointments now come through the website.
+role: Design and development
+duration: 6 weeks
+metrics:
+  - { value: '98', label: Lighthouse }
+  - { value: '1.2 s', label: mobile load }
+  - { value: '+40%', label: bookings }
+stack: [Astro, Tailwind, Supabase]
+links:
+  - { label: Visit site, href: '#' }
+  - { label: Code, href: '#' }
+---
+
+## Context
+
+The clinic had a site made with a visual builder that nobody dared to touch. Most patients arrived from their phones, but the page was slow and the only way to book was calling during office hours.
+
+## The challenge
+
+- Make the site load fast on mobile data.
+- Let patients request an appointment at any time.
+- Let the team update hours, services and promotions on their own.
+
+## What I did
+
+I started with two short interviews: one with the dentist and one with the receptionist, who dealt with most of the phone calls. That led to a four-page sitemap and one central idea: **booking had to be one tap away from anywhere**.
+
+The site is built with Astro as a static site, so the HTML arrives ready with almost no JavaScript. Appointments are stored in Supabase and the front desk gets an email for each request to confirm it.
+
+> The front desk stopped spending mornings on the phone. That was the real success metric.
+
+## Result
+
+In the first month, half of all appointments came through the form. Mobile load time went from over 6 s to 1.2 s, with a Lighthouse score of 98.

@@ -1,0 +1,120 @@
+---
+/**
+ * Project mockup: browser frame (web) or phone (mobile), with a skeleton placeholder
+ * when there are no screenshots yet.
+ *
+ * Scroll-driven when an ancestor sets `--p` (0 → 1, web screenshot scroll) and `--s`
+ * (current phone screen) — see Projects.astro. Without them it shows the first frame.
+ */
+import { PLACEHOLDER_SCREENS, type ProjectEntry } from '../projects';
+
+interface Props {
+	project: ProjectEntry['data'];
+	class?: string;
+}
+
+const { project, class: className } = Astro.props;
+const screens = project.screens ?? [];
+const n = project.kind === 'mobile' ? screens.length || PLACEHOLDER_SCREENS : 1;
+---
+
+{
+	project.kind === 'web' ? (
+		<div class:list={['w-full overflow-hidden rounded-lg border border-line bg-surface-raised', className]} aria-hidden="true">
+			<div class="flex gap-1.5 border-b border-line px-4 py-3">
+				<span class="size-2.5 rounded-full bg-line" />
+				<span class="size-2.5 rounded-full bg-line" />
+				<span class="size-2.5 rounded-full bg-line" />
+			</div>
+			<div class="relative aspect-[4/3] overflow-hidden">
+				{project.image ? (
+					<img src={project.image} alt="" loading="lazy" class="shot size-full object-cover" />
+				) : (
+					<div class="page flex flex-col gap-4 p-6">
+						<div class="flex items-center justify-between">
+							<span class="h-3 w-16 rounded-sm bg-ink" />
+							<span class="h-3 w-24 rounded-sm bg-line" />
+						</div>
+						<span class="mt-6 h-6 w-4/5 rounded-sm bg-ink" />
+						<span class="h-6 w-3/5 rounded-sm bg-ink" />
+						<span class="h-3 w-2/3 rounded-sm bg-line" />
+						<span class="h-8 w-28 rounded-md bg-amber" />
+						<span class="mt-6 aspect-[16/7] rounded-md bg-amber-soft" />
+						<div class="grid grid-cols-3 gap-3">
+							{[0, 1, 2].map(() => (
+								<span class="aspect-square rounded-md border border-line" />
+							))}
+						</div>
+						<span class="h-3 w-3/4 rounded-sm bg-line" />
+						<span class="h-3 w-1/2 rounded-sm bg-line" />
+						<span class="mt-4 aspect-[16/6] rounded-md bg-graphite" />
+						<span class="h-3 w-2/3 rounded-sm bg-line" />
+						<span class="h-8 w-28 rounded-md bg-amber" />
+					</div>
+				)}
+			</div>
+		</div>
+	) : (
+		<div
+			class:list={['phone aspect-[9/19.5] w-[min(16rem,70%)] rounded-[2.25rem] bg-graphite p-2.5 shadow-xl', className]}
+			style={`--n: ${n}`}
+			aria-hidden="true"
+		>
+			<div class="relative size-full overflow-hidden rounded-[1.75rem] bg-surface-raised">
+				<div class="track flex h-full">
+					{screens.length
+						? screens.map((src) => <img src={src} alt="" loading="lazy" class="h-full shrink-0 object-cover" />)
+						: Array.from({ length: PLACEHOLDER_SCREENS }, (_, s) => (
+								<div class="flex h-full shrink-0 flex-col gap-3 p-4 pt-8">
+									<span class="h-3 w-1/2 rounded-sm bg-ink" />
+									{s % 2 === 0 ? (
+										<>
+											<span class="aspect-[4/3] rounded-md bg-amber-soft" />
+											<span class="h-2.5 w-3/4 rounded-sm bg-line" />
+											<span class="h-2.5 w-1/2 rounded-sm bg-line" />
+										</>
+									) : (
+										Array.from({ length: 4 }, () => (
+											<span class="flex items-center gap-2 rounded-md border border-line p-2">
+												<span class="size-6 rounded-sm bg-amber-soft" />
+												<span class="h-2.5 flex-1 rounded-sm bg-line" />
+											</span>
+										))
+									)}
+									<span class="mt-auto h-8 rounded-md bg-amber" />
+								</div>
+							))}
+				</div>
+				<span class="absolute top-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-graphite" />
+			</div>
+		</div>
+	)
+}
+
+<style>
+	/* Web: tall screenshot / placeholder page scrolls inside the frame with --p */
+	.shot {
+		object-position: 50% calc(var(--p, 0) * 100%);
+	}
+
+	.page {
+		height: 230%;
+		transform: translateY(calc(var(--p, 0) * (100% / 2.3 - 100%)));
+	}
+
+	/* Mobile: track of screens, --s is the current one */
+	.track {
+		width: calc(var(--n) * 100%);
+		transform: translateX(calc(var(--s, 0) * -100% / var(--n)));
+	}
+
+	.track > * {
+		width: calc(100% / var(--n));
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.track {
+			transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+		}
+	}
+</style>

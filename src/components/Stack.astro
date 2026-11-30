@@ -1,0 +1,106 @@
+---
+/**
+ * Stack: technologies grouped by what they're used for (not a wall of icons).
+ * Brand icons come from `simple-icons`, drawn monochrome with currentColor.
+ * Hover: subtle lift + ink color (lift disabled with reduced motion).
+ */
+import {
+	siAstro,
+	siClerk,
+	siExpo,
+	siExpress,
+	siFigma,
+	siGit,
+	siGithub,
+	siNextdotjs,
+	siNodedotjs,
+	siPostgresql,
+	siPrisma,
+	siReact,
+	siSupabase,
+	siTailwindcss,
+	siTypescript,
+	siVercel,
+	type SimpleIcon,
+} from 'simple-icons';
+import { getLang, translator } from '../i18n';
+
+const t = translator(getLang(Astro));
+
+const groups: { title: string; description: string; items: { icon: SimpleIcon; name?: string }[] }[] = [
+	{
+		title: t({ es: 'Web', en: 'Web' }),
+		description: t({ es: 'Sitios y aplicaciones web', en: 'Websites and web apps' }),
+		items: [{ icon: siAstro }, { icon: siNextdotjs }, { icon: siReact }, { icon: siTailwindcss }, { icon: siTypescript }],
+	},
+	{
+		title: t({ es: 'Móvil', en: 'Mobile' }),
+		description: t({ es: 'Apps para iOS y Android', en: 'iOS and Android apps' }),
+		items: [{ icon: siExpo }, { icon: siReact, name: 'React Native' }],
+	},
+	{
+		title: t({ es: 'Backend y datos', en: 'Backend and data' }),
+		description: t({ es: 'APIs, bases de datos y autenticación', en: 'APIs, databases and auth' }),
+		items: [{ icon: siNodedotjs }, { icon: siExpress }, { icon: siSupabase }, { icon: siPrisma }, { icon: siPostgresql }, { icon: siClerk }],
+	},
+	{
+		title: t({ es: 'Herramientas', en: 'Tools' }),
+		description: t({ es: 'Diseño, versionado y despliegue', en: 'Design, versioning and deploys' }),
+		items: [{ icon: siFigma }, { icon: siGit }, { icon: siGithub }, { icon: siVercel }],
+	},
+];
+---
+
+<section id="stack" class="px-6 py-section" aria-labelledby="stack-title">
+	<div class="mx-auto flex max-w-5xl flex-col gap-12">
+		<header class="flex flex-col gap-3">
+			<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">Stack</p>
+			<h2 id="stack-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
+				{t({ es: 'Con qué construyo', en: 'What I build with' })}
+			</h2>
+		</header>
+
+		<div class="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+			{
+				groups.map(({ title, description, items }) => (
+					<div class="flex flex-col gap-4 border-t border-line pt-6">
+						<div>
+							<h3 class="text-h3">{title}</h3>
+							<p class="text-small text-ink-muted">{description}</p>
+						</div>
+						<ul class="flex flex-wrap gap-x-6 gap-y-4">
+							{items.map(({ icon, name }) => (
+								<li class="tech flex flex-col items-center gap-2 text-ink-muted">
+									<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d={icon.path} />
+									</svg>
+									<span class="font-mono text-label">{name ?? icon.title}</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style>
+	.tech {
+		transition: color 200ms ease;
+	}
+
+	.tech:hover {
+		color: var(--ink);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.tech svg {
+			transition: transform 200ms ease;
+		}
+
+		.tech:hover svg {
+			transform: translateY(-3px);
+		}
+	}
+</style>

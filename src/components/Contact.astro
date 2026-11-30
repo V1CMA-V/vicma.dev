@@ -1,0 +1,291 @@
+---
+/**
+ * Contact: short form (name, email, project type, optional budget), direct links
+ * and an "available for projects" indicator with a pulsing green dot.
+ *
+ * The site is static, so the form posts to an external form service (Formspree, Web3Forms…)
+ * set in PUBLIC_FORM_ENDPOINT. With JS it submits via fetch and shows an animated confirmation;
+ * without JS it posts normally. If no endpoint is set, it falls back to a mailto: link.
+ */
+import { siGithub } from 'simple-icons';
+import { getLang, translator } from '../i18n';
+import { available, email, privacyPath, socials } from '../site';
+
+const lang = getLang(Astro);
+const t = translator(lang);
+
+const links: { label: string; value: string; href: string; icon?: string }[] = [
+	{ label: 'Email', value: email, href: `mailto:${email}` },
+	...socials.map((s) => ({ ...s, icon: s.label === 'GitHub' ? siGithub.path : undefined })),
+];
+
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
+
+const projectTypes = [
+	t({ es: 'Sitio o app web', en: 'Website or web app' }),
+	t({ es: 'App móvil', en: 'Mobile app' }),
+	t({ es: 'Backend / API', en: 'Backend / API' }),
+	t({ es: 'Otro', en: 'Other' }),
+];
+
+// TODO: adjust ranges
+const budgets = t({
+	es: ['Menos de $20,000 MXN', '$20,000 – $50,000 MXN', '$50,000 – $100,000 MXN', 'Más de $100,000 MXN'],
+	en: ['Under $1,000 USD', '$1,000 – $2,500 USD', '$2,500 – $5,000 USD', 'Over $5,000 USD'],
+});
+
+const field = 'w-full rounded-md border border-line bg-surface-raised px-4 py-3 text-ink transition-colors hover:border-ink-muted focus:border-amber focus:outline-none focus-visible:outline-2';
+const labelCls = 'text-small font-medium';
+---
+
+<section id="contacto" class="px-6 py-section" aria-labelledby="contact-title">
+	<div class="mx-auto grid max-w-5xl gap-12 md:grid-cols-[2fr_3fr] md:gap-16">
+		<div class="flex flex-col gap-8">
+			<header class="flex flex-col gap-3">
+				<p class="font-mono text-label uppercase tracking-[0.2em] text-amber-text">
+					{t({ es: 'Contacto', en: 'Contact' })}
+				</p>
+				<h2 id="contact-title" class="text-h2 text-balance sm:text-h1">
+					{t({ es: '¿Tienes un proyecto en mente?', en: 'Have a project in mind?' })}
+				</h2>
+				<p class="text-ink-muted">
+					{t({
+						es: 'Cuéntame qué necesitas y te respondo en menos de 48 horas con los siguientes pasos.',
+						en: "Tell me what you need and I'll reply within 48 hours with next steps.",
+					})}
+				</p>
+			</header>
+
+			<p class="inline-flex w-fit items-center gap-3 rounded-full border border-line px-4 py-2 text-small font-medium">
+				<span class:list={['status relative size-2.5 rounded-full', available ? 'is-on bg-success' : 'bg-stone']} aria-hidden="true"></span>
+				{available ? t({ es: 'Disponible para proyectos', en: 'Available for projects' }) : t({ es: 'Agenda llena por ahora', en: 'Fully booked for now' })}
+			</p>
+
+			<ul class="flex flex-col gap-4">
+				{
+					links.map(({ label, value, href, icon }) => (
+						<li class="flex flex-col">
+							<span class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">{label}</span>
+							<a
+								href={href}
+								class="inline-flex w-fit items-center gap-2 rounded-sm font-medium underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-amber"
+								{...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+							>
+								{icon && (
+									<svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+										<path d={icon} />
+									</svg>
+								)}
+								{value}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+
+		<div class="contact grid rounded-lg border border-line bg-surface-raised p-6 sm:p-8">
+			<form
+				class="form flex flex-col gap-5"
+				action={endpoint ?? `mailto:${email}`}
+				method="post"
+				enctype={endpoint ? undefined : 'text/plain'}
+				data-endpoint={endpoint}
+			>
+				<div class="grid gap-5 sm:grid-cols-2">
+					<label class="flex flex-col gap-2">
+						<span class={labelCls}>{t({ es: 'Nombre', en: 'Name' })}</span>
+						<input class={field} type="text" name="name" autocomplete="name" required />
+					</label>
+					<label class="flex flex-col gap-2">
+						<span class={labelCls}>Email</span>
+						<input class={field} type="email" name="email" autocomplete="email" required />
+					</label>
+				</div>
+
+				<label class="flex flex-col gap-2">
+					<span class={labelCls}>{t({ es: 'Tipo de proyecto', en: 'Project type' })}</span>
+					<select class={field} name="project_type" required>
+						<option value="" disabled selected>{t({ es: 'Elige una opción', en: 'Choose one' })}</option>
+						{projectTypes.map((type) => <option>{type}</option>)}
+					</select>
+				</label>
+
+				<label class="flex flex-col gap-2">
+					<span class={labelCls}>
+						{t({ es: 'Presupuesto', en: 'Budget' })}
+						<span class="font-normal text-ink-muted"> ({t({ es: 'opcional', en: 'optional' })})</span>
+					</span>
+					<select class={field} name="budget">
+						<option value="">{t({ es: 'Aún no lo sé', en: "I'm not sure yet" })}</option>
+						{budgets.map((b) => <option>{b}</option>)}
+					</select>
+				</label>
+
+				<!-- Honeypot (spam): hidden from people -->
+				<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+				<button
+					type="submit"
+					class="submit mt-2 inline-flex items-center justify-center gap-2 rounded-md bg-amber px-5 py-3 font-medium text-on-amber transition-colors hover:bg-amber-hover disabled:cursor-wait disabled:opacity-70"
+					data-sending={t({ es: 'Enviando…', en: 'Sending…' })}
+				>
+					{t({ es: 'Enviar mensaje', en: 'Send message' })}
+				</button>
+
+				<p class="text-small text-ink-muted">
+					{t({ es: 'Al enviar, aceptas el tratamiento de tus datos conforme al', en: 'By sending, you agree to the handling of your data as described in the' })}{' '}
+					<a href={privacyPath(lang)} class="rounded-sm underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-ink hover:decoration-amber">
+						{t({ es: 'aviso de privacidad', en: 'privacy notice' })}</a>.
+				</p>
+
+				<p class="error hidden text-small text-danger" role="alert">
+					{t({ es: 'No se pudo enviar. Inténtalo de nuevo o escríbeme a ', en: "Couldn't send it. Try again or email me at " })}
+					<a href={`mailto:${email}`} class="underline">{email}</a>.
+				</p>
+			</form>
+
+			<div class="success hidden flex-col items-center justify-center gap-4 text-center" role="status" tabindex="-1">
+				<svg class="check size-20" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+					<circle class="circle" cx="26" cy="26" r="24" stroke="var(--success)" stroke-width="2.5" />
+					<path class="tick" d="M15 27l7.5 7.5L37 19" stroke="var(--success)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+				<p class="text-h3">{t({ es: '¡Mensaje enviado!', en: 'Message sent!' })}</p>
+				<p class="max-w-[36ch] text-ink-muted">
+					{t({ es: 'Gracias por escribir. Te respondo en menos de 48 horas.', en: "Thanks for reaching out. I'll reply within 48 hours." })}
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* Pulsing availability dot */
+	@media (prefers-reduced-motion: no-preference) {
+		.status.is-on::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			background: var(--success);
+			animation: pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+		}
+	}
+
+	@keyframes pulse {
+		75%,
+		100% {
+			transform: scale(2.6);
+			opacity: 0;
+		}
+	}
+
+	/* Form and confirmation share one cell: the card keeps its size */
+	.form,
+	.success {
+		grid-area: 1 / 1;
+	}
+
+	.contact[data-sent] .form {
+		visibility: hidden;
+		opacity: 0;
+	}
+
+	.contact[data-sent] .success {
+		display: flex;
+	}
+
+	.contact[data-error] .error {
+		display: block;
+	}
+
+	/* Animated confirmation: circle then tick draw themselves */
+	.circle,
+	.tick {
+		stroke-dasharray: 160;
+		stroke-dashoffset: 0;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.form {
+			transition:
+				opacity 300ms ease,
+				visibility 300ms;
+		}
+
+		.contact[data-sent] .success > * {
+			animation: rise 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+
+		.contact[data-sent] .success > p:nth-of-type(1) {
+			animation-delay: 700ms;
+		}
+
+		.contact[data-sent] .success > p:nth-of-type(2) {
+			animation-delay: 800ms;
+		}
+
+		.contact[data-sent] .circle {
+			animation: draw 600ms ease-out 150ms both;
+		}
+
+		.contact[data-sent] .tick {
+			stroke-dasharray: 40;
+			animation: draw-tick 350ms ease-out 650ms both;
+		}
+	}
+
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 160;
+		}
+	}
+
+	@keyframes draw-tick {
+		from {
+			stroke-dashoffset: 40;
+		}
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(0.5rem);
+		}
+	}
+</style>
+
+<script>
+	const card = document.querySelector<HTMLElement>('.contact');
+	const form = card?.querySelector<HTMLFormElement>('.form');
+
+	// Only intercept when there is a real endpoint; otherwise let the mailto: fallback work
+	if (card && form?.dataset.endpoint) {
+		const button = form.querySelector<HTMLButtonElement>('.submit')!;
+		const label = button.textContent!;
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			card.removeAttribute('data-error');
+			button.disabled = true;
+			button.textContent = button.dataset.sending!;
+
+			try {
+				const res = await fetch(form.dataset.endpoint!, {
+					method: 'POST',
+					body: new FormData(form),
+					headers: { Accept: 'application/json' },
+				});
+				if (!res.ok) throw new Error(String(res.status));
+				form.reset();
+				card.dataset.sent = '';
+				card.querySelector<HTMLElement>('.success')!.focus();
+			} catch {
+				card.dataset.error = '';
+			} finally {
+				button.disabled = false;
+				button.textContent = label;
+			}
+		});
+	}
+</script>
