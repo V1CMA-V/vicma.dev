@@ -1,6 +1,6 @@
 ---
 /**
- * Contact: short form (name, email, project type, optional budget), direct links
+ * Contact: short form (name, email, project type, message, optional budget and timeline), direct links
  * and an "available for projects" indicator with a pulsing green dot.
  *
  * The site is static, so the form posts to an external form service (Formspree, Web3Forms…)
@@ -32,6 +32,11 @@ const projectTypes = [
 const budgets = t({
 	es: ['Menos de $20,000 MXN', '$20,000 – $50,000 MXN', '$50,000 – $100,000 MXN', 'Más de $100,000 MXN'],
 	en: ['Under $1,000 USD', '$1,000 – $2,500 USD', '$2,500 – $5,000 USD', 'Over $5,000 USD'],
+});
+
+const timelines = t({
+	es: ['Lo antes posible', 'En 1 a 3 meses', 'Más adelante'],
+	en: ['As soon as possible', 'In 1 to 3 months', 'Later on'],
 });
 
 const field = 'w-full rounded-md border border-line bg-surface-raised px-4 py-3 text-ink transition-colors hover:border-ink-muted focus:border-amber focus:outline-none focus-visible:outline-2';
@@ -112,15 +117,42 @@ const labelCls = 'text-small font-medium';
 				</label>
 
 				<label class="flex flex-col gap-2">
-					<span class={labelCls}>
-						{t({ es: 'Presupuesto', en: 'Budget' })}
-						<span class="font-normal text-ink-muted"> ({t({ es: 'opcional', en: 'optional' })})</span>
-					</span>
-					<select class={field} name="budget">
-						<option value="">{t({ es: 'Aún no lo sé', en: "I'm not sure yet" })}</option>
-						{budgets.map((b) => <option>{b}</option>)}
-					</select>
+					<span class={labelCls}>{t({ es: 'Cuéntame sobre tu proyecto', en: 'Tell me about your project' })}</span>
+					<textarea
+						class:list={[field, 'min-h-32 resize-y']}
+						name="message"
+						rows="4"
+						maxlength="2000"
+						required
+						placeholder={t({
+							es: '¿Qué quieres construir, para quién y qué problema resuelve?',
+							en: 'What do you want to build, who is it for and what problem does it solve?',
+						})}
+					></textarea>
 				</label>
+
+				<div class="grid gap-5 sm:grid-cols-2">
+					<label class="flex flex-col gap-2">
+						<span class={labelCls}>
+							{t({ es: 'Presupuesto', en: 'Budget' })}
+							<span class="font-normal text-ink-muted"> ({t({ es: 'opcional', en: 'optional' })})</span>
+						</span>
+						<select class={field} name="budget">
+							<option value="">{t({ es: 'Aún no lo sé', en: "I'm not sure yet" })}</option>
+							{budgets.map((b) => <option>{b}</option>)}
+						</select>
+					</label>
+					<label class="flex flex-col gap-2">
+						<span class={labelCls}>
+							{t({ es: '¿Para cuándo?', en: 'When do you need it?' })}
+							<span class="font-normal text-ink-muted"> ({t({ es: 'opcional', en: 'optional' })})</span>
+						</span>
+						<select class={field} name="timeline">
+							<option value="">{t({ es: 'Sin fecha definida', en: 'No set date' })}</option>
+							{timelines.map((o) => <option>{o}</option>)}
+						</select>
+					</label>
+				</div>
 
 				<!-- Honeypot (spam): hidden from people -->
 				<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
