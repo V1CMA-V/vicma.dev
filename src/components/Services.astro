@@ -1,47 +1,92 @@
 ---
 /**
- * Services: what you can hire me for.
+ * Services: what you can hire me for, framed as outcomes for the client.
+ * Each card: number, outcome, who it's for, what's included, typical time, "free quote" and a
+ * "Quote" link that jumps to the contact form with its project type preselected.
  *
  * - Cards reveal staggered when the grid enters the viewport (visible by default without JS).
  * - Hover / keyboard focus: the card lifts and its border turns amber.
+ * - `featured` marks the main service (amber border + label).
  * - prefers-reduced-motion: no reveal and no lift (border highlight only).
  */
-import { getLang, translator } from '../i18n';
+import { getLang, homePath, translator } from '../i18n';
+import type { ProjectTypeId } from '../site';
 
-const t = translator(getLang(Astro));
+const lang = getLang(Astro);
+const t = translator(lang);
 
-const services = [
+type Service = {
+	type: ProjectTypeId;
+	icon: 'web' | 'mobile' | 'api';
+	featured?: boolean;
+	title: string;
+	outcome: string;
+	idealFor: string;
+	includes: string[];
+	time: string;
+};
+
+// TODO: adjust includes and timelines to your real offer (prices are discussed in the quote, not shown)
+const services: Service[] = [
 	{
+		type: 'web',
 		icon: 'web',
+		featured: true,
 		title: t({ es: 'Sitios y aplicaciones web', en: 'Websites and web apps' }),
-		description: t({
-			es: 'Landing pages, sitios corporativos y aplicaciones web rápidas, con buen SEO y fáciles de actualizar.',
-			en: 'Landing pages, company sites and web apps that are fast, SEO-friendly and easy to update.',
+		outcome: t({
+			es: 'Tu negocio visible, rápido y fácil de encontrar en Google.',
+			en: 'Your business visible, fast and easy to find on Google.',
 		}),
-		stack: ['Astro', 'Next.js', 'React', 'Tailwind'],
+		idealFor: t({
+			es: 'negocios que necesitan presencia en línea o vender por internet.',
+			en: 'businesses that need an online presence or want to sell online.',
+		}),
+		includes: t({
+			es: ['Diseño a medida y adaptable a móvil', 'SEO técnico y carga en menos de 2 s', 'Contenido que tú puedes editar', 'Dominio, hosting y analítica listos'],
+			en: ['Custom, mobile-friendly design', 'Technical SEO and sub-2 s load times', 'Content you can edit yourself', 'Domain, hosting and analytics set up'],
+		}),
+		time: t({ es: '2–8 semanas', en: '2–8 weeks' }),
 	},
 	{
+		type: 'mobile',
 		icon: 'mobile',
 		title: t({ es: 'Apps móviles', en: 'Mobile apps' }),
-		description: t({
-			es: 'Apps para iOS y Android desde un solo código, listas para publicarse en las tiendas.',
-			en: 'iOS and Android apps from a single codebase, ready to ship to the stores.',
+		outcome: t({
+			es: 'Tu servicio en el bolsillo de tus clientes, en iOS y Android.',
+			en: "Your service in your customers' pockets, on iOS and Android.",
 		}),
-		stack: ['Expo', 'React Native', 'TypeScript'],
+		idealFor: t({
+			es: 'servicios que tus clientes usan seguido: pedidos, reservas, seguimiento.',
+			en: 'services your customers use often: orders, bookings, tracking.',
+		}),
+		includes: t({
+			es: ['Una sola app para iOS y Android', 'Notificaciones push', 'Publicación en App Store y Google Play', 'Actualizaciones sin esperar a las tiendas'],
+			en: ['One app for iOS and Android', 'Push notifications', 'Release on the App Store and Google Play', 'Updates without waiting for store review'],
+		}),
+		time: t({ es: '8–12 semanas', en: '8–12 weeks' }),
 	},
 	{
+		type: 'backend',
 		icon: 'api',
 		title: t({ es: 'Backend y APIs', en: 'Backend and APIs' }),
-		description: t({
-			es: 'APIs, bases de datos, autenticación e integraciones que conectan tu web o app con tu negocio.',
-			en: 'APIs, databases, authentication and integrations that connect your site or app to your business.',
+		outcome: t({
+			es: 'Tus datos y procesos conectados en un solo lugar.',
+			en: 'Your data and processes connected in one place.',
 		}),
-		stack: ['Node', 'Express', 'Supabase', 'Prisma'],
+		idealFor: t({
+			es: 'equipos que hoy dependen de hojas de cálculo o tareas manuales.',
+			en: 'teams that rely on spreadsheets or manual work today.',
+		}),
+		includes: t({
+			es: ['Base de datos y API a medida', 'Usuarios, roles y autenticación', 'Integraciones con pagos, correo y otros servicios', 'Paneles y reportes exportables'],
+			en: ['Custom database and API', 'Users, roles and authentication', 'Integrations with payments, email and other services', 'Dashboards and exportable reports'],
+		}),
+		time: t({ es: '4–8 semanas', en: '4–8 weeks' }),
 	},
-] as const;
+];
 
 // Simple 24px stroke icons (decorative)
-const icons: Record<(typeof services)[number]['icon'], string> = {
+const icons: Record<Service['icon'], string> = {
 	web: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
 	mobile: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
 	api: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
@@ -57,34 +102,92 @@ const icons: Record<(typeof services)[number]['icon'], string> = {
 			<h2 id="services-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
 				{t({ es: 'En qué te puedo ayudar', en: 'How I can help you' })}
 			</h2>
+			<p class="max-w-[52ch] text-ink-muted sm:text-h3 sm:font-normal">
+				{t({
+					es: 'Un solo desarrollador de principio a fin: diseño, código y publicación.',
+					en: 'One developer from start to finish: design, code and launch.',
+				})}
+			</p>
 		</header>
 
 		<ul class="services grid gap-6 md:grid-cols-3">
 			{
-				services.map(({ icon, title, description, stack }, i) => (
-					<li class="card flex flex-col gap-5 rounded-md border border-line bg-surface-raised p-6" style={`--i: ${i}`}>
-						<span class="grid size-11 place-items-center rounded-md bg-amber-soft text-amber-text">
-							<svg
-								class="size-6"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="1.75"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-								set:html={icons[icon]}
-							/>
-						</span>
+				services.map(({ type, icon, featured, title, outcome, idealFor, includes, time }, i) => (
+					<li
+						class:list={[
+							'card relative flex flex-col gap-6 rounded-md border bg-surface-raised p-6',
+							featured ? 'is-featured border-amber' : 'border-line',
+						]}
+						style={`--i: ${i}`}
+					>
+						<div class="flex items-start justify-between gap-4">
+							<span class="grid size-11 place-items-center rounded-md bg-amber-soft text-amber-text">
+								<svg
+									class="size-6"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.75"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+									set:html={icons[icon]}
+								/>
+							</span>
+							<span class="font-mono text-h1 leading-none font-bold text-line select-none" aria-hidden="true">
+								{String(i + 1).padStart(2, '0')}
+							</span>
+						</div>
+
+						{featured && (
+							<span class="absolute -top-3 left-6 rounded-sm bg-amber px-2 py-0.5 font-mono text-label uppercase tracking-[0.1em] text-on-amber">
+								{t({ es: 'Servicio principal', en: 'Main service' })}
+							</span>
+						)}
+
 						<div class="flex flex-col gap-2">
 							<h3 class="text-h3">{title}</h3>
-							<p class="text-ink-muted">{description}</p>
+							<p>{outcome}</p>
+							<p class="text-small text-ink-muted">
+								<span class="font-medium text-ink">{t({ es: 'Ideal para', en: 'Ideal for' })}:</span> {idealFor}
+							</p>
 						</div>
-						<ul class="mt-auto flex flex-wrap gap-2" aria-label={t({ es: 'Tecnologías', en: 'Technologies' })}>
-							{stack.map((tech) => (
-								<li class="rounded-sm border border-line px-2 py-0.5 font-mono text-label text-ink-muted">{tech}</li>
-							))}
-						</ul>
+
+						<div class="flex flex-col gap-3">
+							<h4 class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">
+								{t({ es: 'Incluye', en: 'Includes' })}
+							</h4>
+							<ul class="flex flex-col gap-2 text-small">
+								{includes.map((item) => (
+									<li class="flex gap-2">
+										<span class="font-mono text-amber-text" aria-hidden="true">
+											✓
+										</span>
+										{item}
+									</li>
+								))}
+							</ul>
+						</div>
+
+						<div class="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-line pt-5">
+							<p class="flex flex-col">
+								<span class="font-medium">{t({ es: 'Cotización sin costo', en: 'Free quote' })}</span>
+								<span class="text-small text-ink-muted">
+									{t({ es: 'Tiempo típico', en: 'Typical time' })}: {time}
+								</span>
+							</p>
+							<a
+								href={`${homePath(lang)}#contacto`}
+								data-quote={type}
+								class="group rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4 hover:decoration-amber-hover"
+								aria-label={`${t({ es: 'Cotizar', en: 'Get a quote' })}: ${title}`}
+							>
+								{t({ es: 'Cotizar', en: 'Get a quote' })}{' '}
+								<span class="inline-block transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true">
+									→
+								</span>
+							</a>
+						</div>
 					</li>
 				))
 			}
@@ -150,5 +253,16 @@ const icons: Record<(typeof services)[number]['icon'], string> = {
 			{ threshold: 0.2 },
 		);
 		observer.observe(grid);
+	}
+
+	// "Quote": preselect the matching project type in the contact form before jumping to it
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-quote]')) {
+		link.addEventListener('click', () => {
+			const select = document.querySelector<HTMLSelectElement>('#project-type');
+			const option = select?.querySelector<HTMLOptionElement>(`option[data-type="${link.dataset.quote}"]`);
+			if (!select || !option) return;
+			select.value = option.value;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		});
 	}
 </script>
