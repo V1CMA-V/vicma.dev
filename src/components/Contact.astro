@@ -8,6 +8,7 @@
  * without JS it posts normally. If no endpoint is set, it falls back to a mailto: link.
  */
 import { siGithub } from 'simple-icons';
+import StatusDot from './StatusDot.astro';
 import { getLang, translator } from '../i18n';
 import { available, email, privacyPath, projectTypes, socials } from '../site';
 
@@ -56,7 +57,7 @@ const labelCls = 'text-small font-medium';
 			</header>
 
 			<p class="inline-flex w-fit items-center gap-3 rounded-full border border-line px-4 py-2 text-small font-medium">
-				<span class:list={['status relative size-2.5 rounded-full', available ? 'is-on bg-success' : 'bg-stone']} aria-hidden="true"></span>
+				<StatusDot />
 				{available ? t({ es: 'Disponible para proyectos', en: 'Available for projects' }) : t({ es: 'Agenda llena por ahora', en: 'Fully booked for now' })}
 			</p>
 
@@ -186,25 +187,6 @@ const labelCls = 'text-small font-medium';
 </section>
 
 <style>
-	/* Pulsing availability dot */
-	@media (prefers-reduced-motion: no-preference) {
-		.status.is-on::after {
-			content: '';
-			position: absolute;
-			inset: 0;
-			border-radius: inherit;
-			background: var(--success);
-			animation: pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-		}
-	}
-
-	@keyframes pulse {
-		75%,
-		100% {
-			transform: scale(2.6);
-			opacity: 0;
-		}
-	}
 
 	/* Form and confirmation share one cell: the card keeps its size */
 	.form,

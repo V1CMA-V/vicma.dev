@@ -1,0 +1,37 @@
+---
+/**
+ * Availability dot: green and pulsing when available, stone when not.
+ * The pulse respects prefers-reduced-motion. Decorative (the text next to it carries the meaning).
+ */
+import { available } from '../site';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['status relative inline-block size-2.5 shrink-0 rounded-full', available ? 'is-on bg-success' : 'bg-stone', className]} aria-hidden="true"
+></span>
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		.status.is-on::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: inherit;
+			background: var(--success);
+			animation: pulse 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+		}
+	}
+
+	@keyframes pulse {
+		75%,
+		100% {
+			transform: scale(2.6);
+			opacity: 0;
+		}
+	}
+</style>
