@@ -2,7 +2,11 @@
 /**
  * Stack: technologies grouped by what they're used for (not a wall of icons).
  * Brand icons come from `simple-icons`, drawn monochrome with currentColor.
- * Hover: subtle lift + ink color (lift disabled with reduced motion).
+ *
+ * - Hover / focus: the logo takes its brand color (black brands use ink so they don't vanish
+ *   in dark mode; light theme darkens colors a bit for contrast) and a tooltip explains why I use it.
+ * - Tooltips: shown on hover and keyboard focus, dismissed with Escape, nudged to stay on screen.
+ * - The lift on hover is disabled with reduced motion.
  */
 import {
 	siAstro,
@@ -23,32 +27,71 @@ import {
 	siVercel,
 	type SimpleIcon,
 } from 'simple-icons';
-import { getLang, translator } from '../i18n';
+import { getLang, translator, type Lang } from '../i18n';
 
 const t = translator(getLang(Astro));
 
-const groups: { title: string; description: string; items: { icon: SimpleIcon; name?: string }[] }[] = [
+type Tech = { icon: SimpleIcon; name?: string; why: Record<Lang, string> };
+
+const groups: { title: string; description: string; items: Tech[] }[] = [
 	{
 		title: t({ es: 'Web', en: 'Web' }),
 		description: t({ es: 'Sitios y aplicaciones web', en: 'Websites and web apps' }),
-		items: [{ icon: siAstro }, { icon: siNextdotjs }, { icon: siReact }, { icon: siTailwindcss }, { icon: siTypescript }],
+		items: [
+			{ icon: siAstro, why: { es: 'HTML estático, casi sin JavaScript: carga instantánea.', en: 'Static HTML with almost no JavaScript: instant loads.' } },
+			{ icon: siNextdotjs, why: { es: 'Para web apps con usuarios, datos en vivo y rutas dinámicas.', en: 'For web apps with users, live data and dynamic routes.' } },
+			{ icon: siReact, why: { es: 'Interfaces interactivas con componentes reutilizables.', en: 'Interactive interfaces built from reusable components.' } },
+			{ icon: siTailwindcss, why: { es: 'Diseño consistente y rápido de ajustar, sin CSS de sobra.', en: 'Consistent design that is quick to tweak, with no leftover CSS.' } },
+			{ icon: siTypescript, why: { es: 'Detecta errores antes de que lleguen a tus usuarios.', en: 'Catches errors before they reach your users.' } },
+		],
 	},
 	{
 		title: t({ es: 'Móvil', en: 'Mobile' }),
 		description: t({ es: 'Apps para iOS y Android', en: 'iOS and Android apps' }),
-		items: [{ icon: siExpo }, { icon: siReact, name: 'React Native' }],
+		items: [
+			{ icon: siExpo, why: { es: 'Publicación en tiendas y actualizaciones sin esperar revisión.', en: 'Store releases and updates without waiting for review.' } },
+			{
+				icon: siReact,
+				name: 'React Native',
+				why: { es: 'Una sola base de código para iOS y Android.', en: 'One codebase for both iOS and Android.' },
+			},
+		],
 	},
 	{
 		title: t({ es: 'Backend y datos', en: 'Backend and data' }),
 		description: t({ es: 'APIs, bases de datos y autenticación', en: 'APIs, databases and auth' }),
-		items: [{ icon: siNodedotjs }, { icon: siExpress }, { icon: siSupabase }, { icon: siPrisma }, { icon: siPostgresql }, { icon: siClerk }],
+		items: [
+			{ icon: siNodedotjs, why: { es: 'El mismo lenguaje en frontend y backend: menos fricción.', en: 'The same language on frontend and backend: less friction.' } },
+			{ icon: siExpress, why: { es: 'APIs ligeras y a la medida de cada proyecto.', en: 'Lightweight APIs tailored to each project.' } },
+			{ icon: siSupabase, why: { es: 'Base de datos, usuarios y archivos listos en días, no semanas.', en: 'Database, users and file storage ready in days, not weeks.' } },
+			{ icon: siPrisma, why: { es: 'Acceso a datos con tipos y migraciones seguras.', en: 'Typed data access and safe migrations.' } },
+			{ icon: siPostgresql, why: { es: 'Base de datos sólida que crece con tu negocio.', en: 'A solid database that grows with your business.' } },
+			{ icon: siClerk, why: { es: 'Inicio de sesión seguro sin reinventar la rueda.', en: 'Secure sign-in without reinventing the wheel.' } },
+		],
 	},
 	{
 		title: t({ es: 'Herramientas', en: 'Tools' }),
 		description: t({ es: 'Diseño, versionado y despliegue', en: 'Design, versioning and deploys' }),
-		items: [{ icon: siFigma }, { icon: siGit }, { icon: siGithub }, { icon: siVercel }],
+		items: [
+			{ icon: siFigma, why: { es: 'Ves y apruebas el diseño antes de escribir código.', en: 'You see and approve the design before any code is written.' } },
+			{ icon: siGit, why: { es: 'Cada cambio queda guardado y se puede revertir.', en: 'Every change is saved and can be rolled back.' } },
+			{ icon: siGithub, why: { es: 'Código en un repositorio que también es tuyo.', en: 'Code in a repository that is yours too.' } },
+			{ icon: siVercel, why: { es: 'Publicación automática y enlaces de prueba en cada avance.', en: 'Automatic deploys and a preview link for every update.' } },
+		],
 	},
 ];
+
+/** Brand color for hover; near-black brands fall back to ink so they stay visible in dark mode */
+const brandColor = (hex: string) => {
+	const [r, g, b] = [0, 2, 4].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	return luminance < 0.1 ? 'var(--ink)' : `#${hex}`;
+};
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 
 <section id="stack" class="px-6 py-section" aria-labelledby="stack-title">
@@ -62,21 +105,35 @@ const groups: { title: string; description: string; items: { icon: SimpleIcon; n
 
 		<div class="grid gap-x-12 gap-y-10 sm:grid-cols-2">
 			{
-				groups.map(({ title, description, items }) => (
+				groups.map(({ title, description, items }, g) => (
 					<div class="flex flex-col gap-4 border-t border-line pt-6">
 						<div>
 							<h3 class="text-h3">{title}</h3>
 							<p class="text-small text-ink-muted">{description}</p>
 						</div>
-						<ul class="flex flex-wrap gap-x-6 gap-y-4">
-							{items.map(({ icon, name }) => (
-								<li class="tech flex flex-col items-center gap-2 text-ink-muted">
-									<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-										<path d={icon.path} />
-									</svg>
-									<span class="font-mono text-label">{name ?? icon.title}</span>
-								</li>
-							))}
+						<ul class="flex flex-wrap gap-x-4 gap-y-3">
+							{items.map(({ icon, name, why }) => {
+								const label = name ?? icon.title;
+								const id = `tip-${g}-${slug(label)}`;
+								return (
+									<li class="relative">
+										<button
+											type="button"
+											class="tech flex flex-col items-center gap-2 rounded-md px-1.5 py-1 text-ink-muted"
+											style={`--brand: ${brandColor(icon.hex)}`}
+											aria-describedby={id}
+										>
+											<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+												<path d={icon.path} />
+											</svg>
+											<span class="font-mono text-label">{label}</span>
+										</button>
+										<span id={id} role="tooltip" class="tip">
+											{t(why)}
+										</span>
+									</li>
+								);
+							})}
 						</ul>
 					</div>
 				))
@@ -90,17 +147,117 @@ const groups: { title: string; description: string; items: { icon: SimpleIcon; n
 		transition: color 200ms ease;
 	}
 
-	.tech:hover {
+	.tech svg {
+		transition: color 200ms ease;
+	}
+
+	.tech:hover,
+	.tech:focus-visible {
 		color: var(--ink);
+	}
+
+	/* Brand color on hover / focus (slightly darker in light theme for contrast) */
+	.tech:hover svg,
+	.tech:focus-visible svg {
+		color: color-mix(in srgb, var(--brand) 78%, black);
+	}
+
+	:global([data-theme='dark']) .tech:hover svg,
+	:global([data-theme='dark']) .tech:focus-visible svg {
+		color: var(--brand);
+	}
+
+	/* Tooltip: above the logo, nudged horizontally by --shift to stay on screen */
+	.tip {
+		position: absolute;
+		bottom: calc(100% + 0.5rem);
+		left: 50%;
+		z-index: 20;
+		width: max-content;
+		max-width: min(15rem, calc(100vw - 2rem));
+		padding: 0.5rem 0.75rem;
+		border-radius: var(--radius-md);
+		background: var(--graphite);
+		color: var(--on-graphite);
+		font-size: var(--text-small);
+		line-height: var(--text-small--line-height);
+		text-align: center;
+		pointer-events: none;
+		opacity: 0;
+		visibility: hidden;
+		transform: translate(calc(-50% + var(--shift, 0px)), 0.25rem);
+	}
+
+	/* Arrow stays centered on the logo even when the bubble is nudged */
+	.tip::after {
+		content: '';
+		position: absolute;
+		top: 100%;
+		left: calc(50% - var(--shift, 0px));
+		border: 6px solid transparent;
+		border-top-color: var(--graphite);
+		transform: translateX(-50%);
+	}
+
+	li:has(.tech:hover) .tip,
+	li:has(.tech:focus-visible) .tip {
+		opacity: 1;
+		visibility: visible;
+		transform: translate(calc(-50% + var(--shift, 0px)), 0);
+	}
+
+	/* Escape dismisses it until the pointer / focus leaves */
+	li[data-dismissed] .tip {
+		opacity: 0;
+		visibility: hidden;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.tech svg {
-			transition: transform 200ms ease;
+			transition:
+				color 200ms ease,
+				transform 200ms ease;
 		}
 
-		.tech:hover svg {
+		.tech:hover svg,
+		.tech:focus-visible svg {
 			transform: translateY(-3px);
+		}
+
+		.tip {
+			transition:
+				opacity 150ms ease,
+				visibility 150ms,
+				transform 150ms ease;
 		}
 	}
 </style>
+
+<script>
+	const MARGIN = 12;
+
+	for (const li of document.querySelectorAll<HTMLElement>('#stack li:has(> .tech)')) {
+		const tip = li.querySelector<HTMLElement>('.tip')!;
+		const tech = li.querySelector<HTMLElement>('.tech')!;
+
+		// Keep the bubble inside the viewport
+		const place = () => {
+			tip.style.setProperty('--shift', '0px');
+			const r = tip.getBoundingClientRect();
+			let shift = 0;
+			if (r.left < MARGIN) shift = MARGIN - r.left;
+			else if (r.right > innerWidth - MARGIN) shift = innerWidth - MARGIN - r.right;
+			tip.style.setProperty('--shift', `${Math.round(shift)}px`);
+		};
+
+		const reset = () => li.removeAttribute('data-dismissed');
+
+		tech.addEventListener('pointerenter', place);
+		tech.addEventListener('focus', place);
+		tech.addEventListener('pointerleave', reset);
+		tech.addEventListener('blur', reset);
+		tech.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') li.setAttribute('data-dismissed', '');
+		});
+	}
+</script>
