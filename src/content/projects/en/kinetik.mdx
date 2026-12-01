@@ -1,0 +1,45 @@
+---
+key: kinetik
+order: 2
+kind: mobile
+title: 'Kinetik: personal finance'
+meta: 2026 · Mobile app · In progress
+summary: Accounts, credit cards, subscriptions and budgets in one place, with your real net worth.
+problem: Every bank has its own app, so money ends up scattered across accounts, cards and cash. Knowing your total means opening each one and adding it up by hand, and payment dates slip through the cracks.
+solution: 'One app with everything in one place: clear balances, spending totals, payments and due dates with reminders, category limits and tips to spend better.'
+result: At a glance you know what you have, what you owe and what to pay each month, without opening another app or doing the math yourself.
+role: Product, design and development
+metrics:
+  - { value: '18', label: modules }
+  - { value: '19', label: RLS migrations }
+  - { value: '34', label: test suites }
+stack: [Expo, React Native, Supabase]
+links:
+  - { label: App Store, href: '#' }
+  - { label: Google Play, href: '#' }
+---
+
+## Context
+
+A checking account at one bank, a credit card at another, some savings in an investment app and cash in your wallet is the norm. Each lives in its own app, with its own format, and none of them knows about the others.
+
+## The challenge
+
+Answering something as simple as "how much money do I have?" meant opening four or five apps and adding it up by hand. And the part that matters most, how much to pay on each card and by when, stayed scattered or in your head.
+
+The goal: one app that brings it all together, does the math for you and warns you before anything slips, without becoming another chore.
+
+## What I did
+
+- **Everything in one place**: bank accounts, cash, investments and cards grouped by bank, with what you have against what you owe and your **real net worth**.
+- **Cards without surprises**: statement and due dates, how much to pay each period, installment purchases spread across statements and reminders before the due date.
+- **Spending with context**: categorized transactions, search and filters, subscriptions that log themselves and CSV export.
+- **Limits and tips**: monthly budget per category with how much you can spend per day, alerts at 80% and 100%, and a financial plan with recommendations.
+- **Goals and couples**: saving toward a goal, alone or together, with shared accounts that update in real time.
+- **Privacy**: fingerprint or Face ID lock and a button to hide every amount.
+
+The app is built with Expo and React Native, so one codebase serves iOS and Android. The backend is Supabase: Postgres with RLS policies so everyone sees only their own data, Realtime for shared accounts and Edge Functions for notifications. Minor updates ship with EAS Update without going through the stores again.
+
+## Result
+
+A home screen that answers at a glance what you have, what you owe and what to pay this month. No more opening another app or doing the math by hand. The app is still in active development on its way to release.

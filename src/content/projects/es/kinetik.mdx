@@ -1,0 +1,45 @@
+---
+key: kinetik
+order: 2
+kind: mobile
+title: 'Kinetik: finanzas personales'
+meta: 2026 · App móvil · En desarrollo
+summary: Cuentas, tarjetas de crédito, suscripciones y presupuestos en un solo lugar, con tu patrimonio neto real.
+problem: Cada banco tiene su propia app y el dinero queda repartido entre cuentas, tarjetas y efectivo. Saber cuánto tienes en total implica abrir una por una y sumar a mano, y las fechas de pago se pierden en el camino.
+solution: 'Una sola app con todo en un lugar: saldos claros, totales de gastos, pagos y fechas de corte con avisos, límites por categoría y consejos para gastar mejor.'
+result: De un vistazo sabes cuánto tienes, cuánto debes y cuánto pagar cada mes, sin abrir otra app ni hacer cuentas a mano.
+role: Producto, diseño y desarrollo
+metrics:
+  - { value: '18', label: módulos }
+  - { value: '19', label: migraciones con RLS }
+  - { value: '34', label: suites de pruebas }
+stack: [Expo, React Native, Supabase]
+links:
+  - { label: App Store, href: '#' }
+  - { label: Google Play, href: '#' }
+---
+
+## Contexto
+
+Tener una cuenta de nómina en un banco, una tarjeta de crédito en otro, algo de ahorro en una app de inversión y efectivo en la cartera es lo normal. Cada uno vive en su propia app, con su propio formato, y ninguna sabe nada de las demás.
+
+## El reto
+
+Para responder algo tan simple como "¿cuánto dinero tengo?" había que abrir cuatro o cinco apps y sumar a mano. Y lo más importante, cuánto pagar de cada tarjeta y antes de qué fecha, quedaba disperso o en la memoria.
+
+El objetivo: una sola app que junte todo, haga las cuentas por ti y te avise antes de que algo se pase, sin volverse otro trámite.
+
+## Qué hice
+
+- **Todo en un lugar**: cuentas bancarias, efectivo, inversiones y tarjetas agrupadas por banco, con lo que tienes frente a lo que debes y tu **patrimonio neto real**.
+- **Tarjetas sin sorpresas**: fecha de corte y de pago, cuánto pagar en cada periodo, compras a meses repartidas en cada corte y avisos antes de que venza.
+- **Gastos con contexto**: movimientos con categorías, búsqueda y filtros, suscripciones que se registran solas y exportación a CSV.
+- **Límites y consejos**: presupuesto mensual por categoría con cuánto puedes gastar al día, avisos al 80% y 100%, y un plan financiero con recomendaciones.
+- **Metas y en pareja**: ahorro para un objetivo, solo o compartido, con cuentas en común que se actualizan en tiempo real.
+- **Privacidad**: bloqueo con huella o Face ID y un botón para ocultar todos los montos.
+
+La app está hecha con Expo y React Native, así que un solo código sirve para iOS y Android. El backend es Supabase: Postgres con políticas RLS para que cada quien vea solo sus datos, Realtime para lo compartido y Edge Functions para las notificaciones. Las actualizaciones menores se publican con EAS Update sin pasar de nuevo por las tiendas.
+
+## Resultado
+
+Una pantalla de inicio que responde de un vistazo cuánto tienes, cuánto debes y cuánto pagar este mes. Ya no hace falta abrir otra app ni hacer cuentas a mano. La app sigue en desarrollo activo rumbo a su publicación.

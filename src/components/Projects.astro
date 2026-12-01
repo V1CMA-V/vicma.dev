@@ -70,29 +70,29 @@ const projects: Project[] = [
 	},
 	{
 		kind: 'mobile',
-		slug: t({ es: 'app-cafeteria', en: 'coffee-app' }),
-		title: t({ es: 'App de pedidos para una cafetería', en: 'Ordering app for a coffee shop' }),
-		meta: t({ es: '2025 · App móvil', en: '2025 · Mobile app' }),
+		slug: 'kinetik',
+		title: t({ es: 'Kinetik: finanzas personales', en: 'Kinetik: personal finance' }),
+		meta: t({ es: '2026 · App móvil · En desarrollo', en: '2026 · Mobile app · In progress' }),
 		summary: t({
-			es: 'App para iOS y Android para pedir y pagar antes de llegar.',
-			en: 'iOS and Android app to order and pay ahead.',
+			es: 'Cuentas, tarjetas de crédito, suscripciones y presupuestos en un solo lugar, con tu patrimonio neto real.',
+			en: 'Accounts, credit cards, subscriptions and budgets in one place, with your real net worth.',
 		}),
 		problem: t({
-			es: 'En horas pico la fila llegaba a la calle y muchos clientes se iban sin comprar.',
-			en: 'At peak hours the line reached the street and many customers left without buying.',
+			es: 'Cada banco tiene su propia app y el dinero queda repartido entre cuentas, tarjetas y efectivo. Saber cuánto tienes en total implica abrir una por una y sumar a mano, y las fechas de pago se pierden en el camino.',
+			en: 'Every bank has its own app, so money ends up scattered across accounts, cards and cash. Knowing your total means opening each one and adding it up by hand, and payment dates slip through the cracks.',
 		}),
 		solution: t({
-			es: 'App con Expo: menú, pedido anticipado, pago y aviso push cuando el pedido está listo.',
-			en: 'Expo app: menu, order ahead, payment and a push notification when the order is ready.',
+			es: 'Una sola app con todo en un lugar: saldos claros, totales de gastos, pagos y fechas de corte con avisos, límites por categoría y consejos para gastar mejor.',
+			en: 'One app with everything in one place: clear balances, spending totals, payments and due dates with reminders, category limits and tips to spend better.',
 		}),
 		result: t({
-			es: 'Menos espera en mostrador y una base de clientes frecuentes a la que ahora pueden escribir.',
-			en: 'Shorter waits at the counter and a base of regulars they can now reach directly.',
+			es: 'De un vistazo sabes cuánto tienes, cuánto debes y cuánto pagar cada mes, sin abrir otra app ni hacer cuentas a mano.',
+			en: 'At a glance you know what you have, what you owe and what to pay each month, without opening another app or doing the math yourself.',
 		}),
 		metrics: [
-			{ value: '4.8★', label: t({ es: 'en tiendas', en: 'store rating' }) },
-			{ value: '+2k', label: t({ es: 'descargas', en: 'downloads' }) },
-			{ value: '−30%', label: t({ es: 'tiempo de espera', en: 'wait time' }) },
+			{ value: '18', label: t({ es: 'módulos', en: 'modules' }) },
+			{ value: '19', label: t({ es: 'migraciones con RLS', en: 'RLS migrations' }) },
+			{ value: '34', label: t({ es: 'suites de pruebas', en: 'test suites' }) },
 		],
 		stack: ['Expo', 'React Native', 'Supabase'],
 		links: [
