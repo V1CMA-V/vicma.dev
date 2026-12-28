@@ -1,0 +1,21 @@
+---
+/** Floating WhatsApp button, on every page (rendered by Layout). */
+import { siWhatsapp } from 'simple-icons';
+import { getLang, translator } from '../i18n';
+import { whatsappUrl } from '../site';
+
+const lang = getLang(Astro);
+const t = translator(lang);
+---
+
+<a
+	href={whatsappUrl(lang)}
+	target="_blank"
+	rel="noopener noreferrer"
+	aria-label={t({ es: 'Escríbeme por WhatsApp', en: 'Message me on WhatsApp' })}
+	class="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-amber text-on-amber shadow-xl transition-colors hover:bg-amber-hover sm:right-6 sm:bottom-6"
+>
+	<svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+		<path d={siWhatsapp.path}></path>
+	</svg>
+</a>

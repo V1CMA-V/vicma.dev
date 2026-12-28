@@ -7,16 +7,17 @@
  * set in PUBLIC_FORM_ENDPOINT. With JS it submits via fetch and shows an animated confirmation;
  * without JS it posts normally. If no endpoint is set, it falls back to a mailto: link.
  */
-import { siGithub } from 'simple-icons';
+import { siGithub, siWhatsapp } from 'simple-icons';
 import StatusDot from './StatusDot.astro';
 import { getLang, translator } from '../i18n';
-import { available, email, privacyPath, projectTypes, socials } from '../site';
+import { available, email, privacyPath, projectTypes, socials, whatsappUrl } from '../site';
 
 const lang = getLang(Astro);
 const t = translator(lang);
 
 const links: { label: string; value: string; href: string; icon?: string }[] = [
 	{ label: 'Email', value: email, href: `mailto:${email}` },
+	{ label: 'WhatsApp', value: '55 6090 8911', href: whatsappUrl(lang), icon: siWhatsapp.path },
 	...socials.map((s) => ({ ...s, icon: s.label === 'GitHub' ? siGithub.path : undefined })),
 ];
 

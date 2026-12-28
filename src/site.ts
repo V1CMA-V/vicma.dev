@@ -26,20 +26,31 @@ export const projectTypes = (lang: Lang): { id: ProjectTypeId; label: string }[]
 	];
 };
 
-// TODO: real contact data
 export const available = true;
 
-export const email = 'hola@vicma.dev';
+export const email = 'vicma.dev@hotmail.com';
+
+/** WhatsApp number in international format (52 = Mexico), as wa.me expects it */
+const whatsapp = '525560908911';
+
+/** Opens a chat with a prefilled greeting in the page language */
+export const whatsappUrl = (lang: Lang) =>
+	`https://wa.me/${whatsapp}?text=${encodeURIComponent(
+		translator(lang)({
+			es: 'Hola, Víctor. Vi tu portafolio y me gustaría platicar sobre un proyecto.',
+			en: "Hi Víctor, I saw your portfolio and I'd like to talk about a project.",
+		}),
+	)}`;
 
 /** Data controller for the privacy notice ("responsable", LFPDPPP) */
 export const owner = {
-	legalName: 'Victor [Apellidos]', // TODO: full legal name
-	address: 'Puebla, Puebla, México', // TODO: address for notifications (at least city/state)
+	legalName: 'Víctor Manuel Martínez Cruz',
+	address: 'Puebla, Puebla, México', // TODO: full address for notifications; then drop the "pending" note in Privacy.astro
 };
 
 export const privacyPath = (lang: Lang) => (lang === 'en' ? '/en/privacy/' : '/privacidad/');
 
 export const socials = [
-	{ label: 'LinkedIn', value: 'linkedin.com/in/vicma', href: 'https://www.linkedin.com/in/vicma' },
-	{ label: 'GitHub', value: 'github.com/vicma', href: 'https://github.com/vicma' },
+	{ label: 'LinkedIn', value: 'linkedin.com/in/v1cma', href: 'https://www.linkedin.com/in/v1cma' },
+	{ label: 'GitHub', value: 'github.com/V1CMA-V', href: 'https://github.com/V1CMA-V' },
 ];
