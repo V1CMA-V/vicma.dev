@@ -11,6 +11,7 @@
  * Images: put them in /public/projects/. Web: one tall full-page screenshot (`image`).
  * Mobile: several screenshots (`screens`, ~9:19.5). Without images a skeleton placeholder is drawn.
  */
+import PendingBadge from './PendingBadge.astro';
 import { getLang, translator } from '../i18n';
 import { projectPath } from '../projects';
 
@@ -19,6 +20,8 @@ const t = translator(lang);
 
 type Project = {
 	kind: 'web' | 'mobile';
+	/** Unconfirmed case: shows a "pending review" tag (keep in sync with the MDX frontmatter) */
+	pending?: boolean;
 	/** Slug of its case study page (src/content/projects/<lang>/<slug>.mdx) */
 	slug: string;
 	title: string;
@@ -29,15 +32,17 @@ type Project = {
 	result: string;
 	metrics: { value: string; label: string }[];
 	stack: string[];
-	links: { label: string; href: string }[];
+	/** Without `href` the link is shown as pending */
+	links: { label: string; href?: string }[];
 	image?: string;
 	screens?: string[];
 };
 
-// TODO: replace with real projects (placeholder content)
+// TODO: replace the `pending` projects with real ones (placeholder content)
 const projects: Project[] = [
 	{
 		kind: 'web',
+		pending: true,
 		slug: t({ es: 'clinica-dental', en: 'dental-clinic' }),
 		title: t({ es: 'Sitio y citas en línea para una clínica dental', en: 'Website and online booking for a dental clinic' }),
 		meta: t({ es: '2025 · Sitio web', en: '2025 · Website' }),
@@ -64,8 +69,8 @@ const projects: Project[] = [
 		],
 		stack: ['Astro', 'Tailwind', 'Supabase'],
 		links: [
-			{ label: t({ es: 'Ver sitio', en: 'Visit site' }), href: '#' },
-			{ label: t({ es: 'Código', en: 'Code' }), href: '#' },
+			{ label: t({ es: 'Ver sitio', en: 'Visit site' }) },
+			{ label: t({ es: 'Código', en: 'Code' }) },
 		],
 	},
 	{
@@ -96,12 +101,14 @@ const projects: Project[] = [
 		],
 		stack: ['Expo', 'React Native', 'Supabase'],
 		links: [
-			{ label: 'App Store', href: '#' },
-			{ label: 'Google Play', href: '#' },
+			{ label: 'GitHub', href: 'https://github.com/V1CMA-V/kinetik' },
+			{ label: 'App Store' },
+			{ label: 'Google Play' },
 		],
 	},
 	{
 		kind: 'web',
+		pending: true,
 		slug: t({ es: 'panel-inventario', en: 'inventory-dashboard' }),
 		title: t({ es: 'Panel de inventario para una distribuidora', en: 'Inventory dashboard for a distributor' }),
 		meta: t({ es: '2024 · Web app + API', en: '2024 · Web app + API' }),
@@ -198,6 +205,11 @@ const PLACEHOLDER_SCREENS = 4;
 												<span class="h-8 w-28 rounded-md bg-amber" />
 											</div>
 										)}
+										{!project.image && (
+											<div class="absolute top-4 right-4">
+												<PendingBadge label={t({ es: 'Captura pendiente', en: 'Screenshot pending' })} />
+											</div>
+										)}
 									</div>
 								</div>
 							) : (
@@ -227,6 +239,11 @@ const PLACEHOLDER_SCREENS = 4;
 														</div>
 													))}
 										</div>
+										{!screens.length && (
+											<div class="absolute inset-x-0 top-[65%] flex justify-center">
+												<PendingBadge label={t({ es: 'Captura pendiente', en: 'Screenshot pending' })} />
+											</div>
+										)}
 										<span class="absolute top-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-graphite" />
 									</div>
 								</div>
@@ -237,6 +254,7 @@ const PLACEHOLDER_SCREENS = 4;
 						<div class="flex flex-col gap-8">
 							<header class="flex flex-col gap-2">
 								<p class="font-mono text-label uppercase tracking-[0.15em] text-ink-muted">{project.meta}</p>
+								{project.pending && <PendingBadge label={t({ es: 'Pendiente de revisar', en: 'Pending review' })} />}
 								<h3 class="text-h2 text-balance">{project.title}</h3>
 								<p class="text-ink-muted">{project.summary}</p>
 							</header>
@@ -260,6 +278,11 @@ const PLACEHOLDER_SCREENS = 4;
 									</div>
 								))}
 							</dl>
+							{project.pending && (
+								<p class="text-small text-ink-muted">
+									{t({ es: 'Resultados y cifras de ejemplo, pendientes de confirmar.', en: 'Sample results and figures, pending confirmation.' })}
+								</p>
+							)}
 
 							<ul class="flex flex-wrap gap-2" aria-label={t({ es: 'Tecnologías', en: 'Technologies' })}>
 								{project.stack.map((tech) => (
@@ -271,14 +294,21 @@ const PLACEHOLDER_SCREENS = 4;
 								{[
 									{ label: t({ es: 'Caso completo', en: 'Full case study' }), href: projectPath(lang, project.slug) },
 									...project.links,
-								].map(({ label, href }) => (
-									<a
-										href={href}
-										class="rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4 hover:decoration-amber-hover"
-									>
-										{label} →
-									</a>
-								))}
+								].map(({ label, href }: Project['links'][number]) =>
+									href ? (
+										<a
+											href={href}
+											class="rounded-sm font-medium text-amber-text underline decoration-amber decoration-2 underline-offset-4 hover:decoration-amber-hover"
+											{...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+										>
+											{label} →
+										</a>
+									) : (
+										<span class="inline-flex items-center gap-2 text-ink-muted">
+											{label} <PendingBadge />
+										</span>
+									)
+								)}
 							</div>
 						</div>
 					</article>

@@ -13,6 +13,8 @@ const projects = defineCollection({
 		key: z.string(),
 		order: z.number(),
 		draft: z.boolean().default(false),
+		/** Published but unconfirmed: shows a "pending review" tag */
+		pending: z.boolean().default(false),
 		kind: z.enum(['web', 'mobile']),
 		title: z.string(),
 		/** Short line above the title, e.g. "2025 · Sitio web" */
@@ -25,8 +27,8 @@ const projects = defineCollection({
 		duration: z.string().optional(),
 		metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
 		stack: z.array(z.string()).default([]),
-		/** External links (live site, repo, stores) */
-		links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+		/** External links (live site, repo, stores); without `href` they show as pending */
+		links: z.array(z.object({ label: z.string(), href: z.string().optional() })).default([]),
 		/** Web: tall full-page screenshot in /public */
 		image: z.string().optional(),
 		/** Mobile: screenshots in /public (~9:19.5) */

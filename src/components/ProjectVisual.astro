@@ -6,6 +6,8 @@
  * Scroll-driven when an ancestor sets `--p` (0 → 1, web screenshot scroll) and `--s`
  * (current phone screen) — see Projects.astro. Without them it shows the first frame.
  */
+import PendingBadge from './PendingBadge.astro';
+import { getLang, translator } from '../i18n';
 import { PLACEHOLDER_SCREENS, type ProjectEntry } from '../projects';
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
 }
 
 const { project, class: className } = Astro.props;
+const t = translator(getLang(Astro));
 const screens = project.screens ?? [];
 const n = project.kind === 'mobile' ? screens.length || PLACEHOLDER_SCREENS : 1;
 ---
@@ -52,6 +55,11 @@ const n = project.kind === 'mobile' ? screens.length || PLACEHOLDER_SCREENS : 1;
 						<span class="h-8 w-28 rounded-md bg-amber" />
 					</div>
 				)}
+				{!project.image && (
+					<div class="absolute top-4 right-4">
+						<PendingBadge label={t({ es: 'Captura pendiente', en: 'Screenshot pending' })} />
+					</div>
+				)}
 			</div>
 		</div>
 	) : (
@@ -85,6 +93,11 @@ const n = project.kind === 'mobile' ? screens.length || PLACEHOLDER_SCREENS : 1;
 								</div>
 							))}
 				</div>
+				{!screens.length && (
+					<div class="absolute inset-x-0 top-[65%] flex justify-center">
+						<PendingBadge label={t({ es: 'Captura pendiente', en: 'Screenshot pending' })} />
+					</div>
+				)}
 				<span class="absolute top-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-graphite" />
 			</div>
 		</div>

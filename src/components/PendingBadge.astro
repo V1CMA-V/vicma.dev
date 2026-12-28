@@ -1,0 +1,23 @@
+---
+/**
+ * "Pending" tag for content that still has to be confirmed or replaced before launch.
+ * Find every use with: grep -rn "PendingBadge\|pending" src
+ */
+import { getLang, translator } from '../i18n';
+
+interface Props {
+	/** Defaults to "Pendiente" / "Pending" */
+	label?: string;
+	class?: string;
+}
+
+const t = translator(getLang(Astro));
+const { label = t({ es: 'Pendiente', en: 'Pending' }), class: className } = Astro.props;
+---
+
+<span
+	class:list={[
+		'inline-flex w-fit items-center rounded-sm border border-dashed border-amber bg-amber-soft px-2 py-0.5 font-mono text-label text-amber-text',
+		className,
+	]}>{label}</span
+>
