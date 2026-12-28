@@ -1,21 +1,22 @@
 ---
 /**
- * Quick social proof: key numbers that count up when they enter the viewport,
+ * Quick social proof: working commitments (numbers that count up when they enter the viewport),
  * plus a slow, looping strip of client/company logos.
  *
  * - Numbers are rendered final in the HTML (SEO / no-JS); the script only animates them.
  * - Logos: set `src` (an SVG in /public/logos/) to show an image; otherwise the name is shown as text.
  * - prefers-reduced-motion: no count-up, and the logo strip becomes a static wrapped list.
  */
+import PendingBadge from './PendingBadge.astro';
 import { getLang, translator } from '../i18n';
 
 const t = translator(getLang(Astro));
 
-// TODO: replace with real figures
+// Commitments, not track record: keep in sync with Contact (reply time), Process (support) and FAQ (timelines)
 const stats = [
-	{ value: 5, prefix: '+', label: t({ es: 'años de experiencia', en: 'years of experience' }) },
-	{ value: 30, prefix: '+', label: t({ es: 'proyectos entregados', en: 'projects delivered' }) },
-	{ value: 15, prefix: '+', label: t({ es: 'clientes y empresas', en: 'clients and companies' }) },
+	{ value: 48, prefix: '<', unit: 'h', label: t({ es: 'para responder tu mensaje', en: 'to reply to your message' }) },
+	{ value: 30, prefix: '', unit: t({ es: 'días', en: 'days' }), label: t({ es: 'de soporte incluido al entregar', en: 'of support included after launch' }) },
+	{ value: 3, prefix: '2–', unit: t({ es: 'semanas', en: 'weeks' }), label: t({ es: 'para lanzar una landing page', en: 'to launch a landing page' }) },
 ];
 
 // TODO: replace with real clients/companies (src: '/logos/name.svg', monochrome works best)
@@ -32,17 +33,16 @@ const logos: { name: string; src?: string }[] = [
 <section class="px-6 py-section" aria-labelledby="social-proof-title">
 	<div class="mx-auto flex max-w-5xl flex-col gap-16">
 		<h2 id="social-proof-title" class="sr-only">
-			{t({ es: 'Experiencia y clientes', en: 'Experience and clients' })}
+			{t({ es: 'Compromisos y clientes', en: 'Commitments and clients' })}
 		</h2>
 
 		<dl class="grid gap-10 sm:grid-cols-3 sm:gap-6">
 			{
-				stats.map(({ value, prefix, label }) => (
+				stats.map(({ value, prefix, unit, label }) => (
 					<div class="flex flex-col gap-1 border-l-2 border-amber pl-5">
 						<dt class="order-2 text-ink-muted">{label}</dt>
 						<dd class="order-1 font-mono text-h1 font-bold tabular-nums sm:text-display">
-							{prefix}
-							<span data-count={value}>{value}</span>
+							{prefix}<span data-count={value}>{value}</span><span class="ml-2 text-h3">{unit}</span>
 						</dd>
 					</div>
 				))
@@ -53,6 +53,7 @@ const logos: { name: string; src?: string }[] = [
 			<p class="font-mono text-label uppercase tracking-[0.2em] text-ink-muted">
 				{t({ es: 'Han confiado en mi trabajo', en: 'They have trusted my work' })}
 			</p>
+			<PendingBadge label={t({ es: 'Clientes de ejemplo, pendientes', en: 'Sample clients, pending' })} />
 
 			<div class="marquee" role="region" aria-label={t({ es: 'Clientes', en: 'Clients' })}>
 				<div class="track">

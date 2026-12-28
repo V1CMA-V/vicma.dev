@@ -8,6 +8,7 @@
  *   The active bar fills up to show the beat.
  * - Without JS: all quotes are listed. Reduced motion: no autoplay, instant switch.
  */
+import PendingBadge from './PendingBadge.astro';
 import { getLang, translator } from '../i18n';
 
 const t = translator(getLang(Astro));
@@ -16,8 +17,8 @@ const t = translator(getLang(Astro));
 const quotes = [
 	{
 		text: t({
-			es: 'Victor entendió el negocio antes de escribir una línea de código. El sitio nuevo carga al instante y las citas en línea se volvieron nuestro canal principal.',
-			en: 'Victor understood the business before writing a single line of code. The new site loads instantly and online booking became our main channel.',
+			es: 'Víctor entendió el negocio antes de escribir una línea de código. El sitio nuevo carga al instante y las citas en línea se volvieron nuestro canal principal.',
+			en: 'Víctor understood the business before writing a single line of code. The new site loads instantly and online booking became our main channel.',
 		}),
 		name: 'Ana López',
 		role: t({ es: 'Directora de una clínica dental', en: 'Director, Dental Clinic' }),
@@ -59,6 +60,7 @@ const BEAT = 7000;
 			<h2 id="testimonials-title" class="max-w-[24ch] text-h2 text-balance sm:text-h1">
 				{t({ es: 'Lo que dicen mis clientes', en: 'What my clients say' })}
 			</h2>
+			<PendingBadge label={t({ es: 'Testimonios de ejemplo, pendientes', en: 'Sample testimonials, pending' })} />
 		</header>
 
 		<div class="testimonials flex max-w-3xl flex-col gap-10" style={`--beat: ${BEAT}ms`} data-beat={BEAT}>
