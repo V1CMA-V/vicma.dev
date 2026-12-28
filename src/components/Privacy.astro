@@ -15,7 +15,7 @@ const lang = getLang(Astro);
 const t = translator(lang);
 
 // Last update (shown on the page)
-const updated = new Date('2026-11-30');
+const updated = new Date('2026-12-28');
 const updatedLabel = updated.toLocaleDateString(lang === 'en' ? 'en-US' : 'es-MX', {
 	day: 'numeric',
 	month: 'long',
@@ -33,8 +33,8 @@ const sections: { title: string; body: string[] }[] = [
 		title: t({ es: 'Responsable', en: 'Data controller' }),
 		body: [
 			t({
-				es: `<strong>${owner.legalName}</strong> (“vicma”), con domicilio en ${owner.address}, es responsable del tratamiento de los datos personales que nos proporciones a través de este sitio. Para cualquier asunto relacionado con este aviso puedes escribir a ${mail}.`,
-				en: `<strong>${owner.legalName}</strong> (“vicma”), located in ${owner.address}, is responsible for the processing of the personal data you provide through this website. For any matter related to this notice, write to ${mail}.`,
+				es: `<strong>${owner.legalName}</strong> (“vicma”), con domicilio en ${owner.address} (domicilio completo pendiente), es responsable del tratamiento de los datos personales que nos proporciones a través de este sitio. Para cualquier asunto relacionado con este aviso puedes escribir a ${mail}.`,
+				en: `<strong>${owner.legalName}</strong> (“vicma”), located in ${owner.address} (full address pending), is responsible for the processing of the personal data you provide through this website. For any matter related to this notice, write to ${mail}.`,
 			}),
 		],
 	},
@@ -44,6 +44,10 @@ const sections: { title: string; body: string[] }[] = [
 			t({
 				es: 'A través del formulario de contacto recabamos únicamente: nombre, correo electrónico, tipo de proyecto, la descripción del proyecto que escribas en el mensaje y, de forma opcional, el presupuesto estimado y la fecha en que lo necesitas. <strong>No recabamos datos personales sensibles</strong>; te pedimos no incluirlos en el mensaje.',
 				en: 'Through the contact form we only collect: name, email address, project type, the project description you write in the message and, optionally, an estimated budget and when you need it. <strong>We do not collect sensitive personal data</strong>; please do not include it in your message.',
+			}),
+			t({
+				es: 'Si nos escribes por WhatsApp o por correo, recibimos además tu número de teléfono y nombre de perfil, o tu dirección de correo, junto con lo que incluyas en la conversación.',
+				en: 'If you contact us via WhatsApp or email, we also receive your phone number and profile name, or your email address, along with whatever you include in the conversation.',
 			}),
 		],
 	},
@@ -66,6 +70,10 @@ const sections: { title: string; body: string[] }[] = [
 			t({
 				es: `No transferimos tus datos personales a terceros. El formulario se procesa mediante ${formProvider}, que actúa solo como encargado: recibe la información para entregárnosla y no puede usarla para fines propios. Sus servidores pueden encontrarse fuera de México.`,
 				en: `We don't transfer your personal data to third parties. The form is processed by ${formProvider}, which acts only as a processor: it receives the information to deliver it to us and may not use it for its own purposes. Its servers may be located outside Mexico.`,
+			}),
+			t({
+				es: 'Si eliges WhatsApp, tus mensajes pasan por ese servicio, que trata tus datos conforme a su propia política de privacidad.',
+				en: 'If you choose WhatsApp, your messages go through that service, which handles your data under its own privacy policy.',
 			}),
 		],
 	},
@@ -95,8 +103,8 @@ const sections: { title: string; body: string[] }[] = [
 		title: t({ es: 'Conservación', en: 'Retention' }),
 		body: [
 			t({
-				es: 'Conservamos tus datos solo durante el tiempo necesario para atender tu solicitud y, en su caso, la relación comercial; después los eliminamos de forma segura.',
-				en: 'We keep your data only as long as needed to handle your request and any resulting business relationship; after that we delete it securely.',
+				es: 'Si no llegamos a trabajar juntos, eliminamos tus datos a más tardar 6 meses después de nuestro último contacto. Si contratas un servicio, los conservamos mientras dure la relación comercial y, después, durante el tiempo que exijan las obligaciones fiscales y legales aplicables. Al terminar esos plazos los eliminamos de forma segura.',
+				en: "If we don't end up working together, we delete your data no later than 6 months after our last contact. If you hire a service, we keep it for as long as the business relationship lasts and, after that, for the time required by applicable tax and legal obligations. Once those periods end, we delete it securely.",
 			}),
 		],
 	},
